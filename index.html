@@ -1,0 +1,5198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 Daily To-Do Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ==================== CSS VARIABLES ==================== */
+:root {
+  --bg-primary: #f8f9fc;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f1f3f9;
+  --bg-hover: #eef0f7;
+  --text-primary: #1a1a2e;
+  --text-secondary: #555570;
+  --text-muted: #8888a0;
+  --border-color: #e4e7f0;
+  --border-light: #eef0f7;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.12);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --accent: #6366f1;
+  --accent-light: #818cf8;
+  --accent-dark: #4f46e5;
+  --purple: #8b5cf6;
+  --blue: #3b82f6;
+  --green: #10b981;
+  --yellow: #f59e0b;
+  --orange: #f97316;
+  --red: #ef4444;
+  --pink: #ec4899;
+  --teal: #14b8a6;
+  --indigo: #6366f1;
+  --gray: #6b7280;
+  --priority-low: #10b981;
+  --priority-medium: #3b82f6;
+  --priority-high: #f97316;
+  --priority-urgent: #ef4444;
+  --status-not-started: #6b7280;
+  --status-in-progress: #3b82f6;
+  --status-completed: #10b981;
+  --status-overdue: #ef4444;
+  --status-cancelled: #4b5563;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #0f0f1a;
+  --bg-secondary: #1a1a2e;
+  --bg-tertiary: #252540;
+  --bg-hover: #2d2d4a;
+  --text-primary: #e4e4f0;
+  --text-secondary: #a0a0c0;
+  --text-muted: #6b6b8a;
+  --border-color: #2d2d4a;
+  --border-light: #252540;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* ==================== BASE STYLES ==================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.5;
+  transition: background 0.3s, color 0.3s;
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: 14px;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-tertiary); }
+::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+/* ==================== LAYOUT ==================== */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  padding: 12px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.header-left h1 {
+  font-size: 20px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-left p {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.clock-info {
+  text-align: right;
+}
+
+.clock-info .greeting {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.clock-info .datetime {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--accent);
+}
+
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ==================== NAVIGATION ==================== */
+.nav {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar { display: none; }
+
+.nav-content {
+  display: flex;
+  gap: 4px;
+  padding: 0 24px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.nav-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+  position: relative;
+}
+
+.nav-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.nav-tab.active {
+  color: var(--tab-color, var(--accent));
+  border-bottom-color: var(--tab-color, var(--accent));
+}
+
+.nav-tab svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.nav-tab[data-tab="dashboard"] { --tab-color: var(--purple); }
+.nav-tab[data-tab="calendar"] { --tab-color: var(--blue); }
+.nav-tab[data-tab="today"] { --tab-color: var(--green); }
+.nav-tab[data-tab="tasks"] { --tab-color: var(--orange); }
+.nav-tab[data-tab="week"] { --tab-color: var(--teal); }
+.nav-tab[data-tab="month"] { --tab-color: var(--pink); }
+.nav-tab[data-tab="year"] { --tab-color: var(--indigo); }
+.nav-tab[data-tab="analytics"] { --tab-color: var(--red); }
+.nav-tab[data-tab="settings"] { --tab-color: var(--gray); }
+
+/* ==================== MAIN CONTENT ==================== */
+.main {
+  flex: 1;
+  padding: 24px;
+  max-width: 1600px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.view {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.view.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== CARDS ==================== */
+.card {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+/* ==================== GRID LAYOUTS ==================== */
+.grid {
+  display: grid;
+  gap: 16px;
+}
+
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-6 { grid-template-columns: repeat(6, 1fr); }
+
+@media (max-width: 1024px) {
+  .grid-4, .grid-6 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .grid-2, .grid-3, .grid-4, .grid-6 { grid-template-columns: 1fr; }
+}
+
+/* ==================== STAT CARDS ==================== */
+.stat-card {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  border: 1px solid var(--border-light);
+  border-top: 3px solid var(--stat-color, var(--accent));
+  transition: all 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--stat-color, var(--accent)) 15%, transparent);
+  color: var(--stat-color, var(--accent));
+  margin-bottom: 12px;
+}
+
+.stat-icon svg { width: 20px; height: 20px; }
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ==================== CIRCULAR PROGRESS ==================== */
+.circular-progress {
+  position: relative;
+  width: var(--size, 160px);
+  height: var(--size, 160px);
+}
+
+.circular-progress svg {
+  transform: rotate(-90deg);
+}
+
+.circular-progress .bg-ring {
+  fill: none;
+  stroke: var(--bg-tertiary);
+  stroke-width: 8;
+}
+
+.circular-progress .progress-ring {
+  fill: none;
+  stroke: var(--progress-color, var(--accent));
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+.circular-progress .progress-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.circular-progress .progress-number {
+  font-size: var(--font-size, 32px);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.circular-progress .progress-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ==================== CALENDAR ==================== */
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.month-selector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.month-nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.month-nav-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.month-nav-btn svg { width: 18px; height: 18px; }
+
+.current-month {
+  font-size: 20px;
+  font-weight: 700;
+  min-width: 200px;
+  text-align: center;
+}
+
+.month-pills {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.month-pill {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.month-pill:hover {
+  background: var(--bg-hover);
+}
+
+.month-pill.active {
+  background: var(--accent);
+  color: white;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendar-day-header {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 8px 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.calendar-day {
+  min-height: 90px;
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  background: var(--bg-tertiary);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-day:hover {
+  border-color: var(--accent-light);
+  transform: scale(1.02);
+  z-index: 1;
+}
+
+.calendar-day.empty {
+  background: transparent;
+  cursor: default;
+}
+
+.calendar-day.empty:hover {
+  border-color: transparent;
+  transform: none;
+}
+
+.calendar-day.today {
+  background: color-mix(in srgb, var(--green) 10%, var(--bg-tertiary));
+  border-color: var(--green);
+}
+
+.calendar-day.selected {
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg-tertiary));
+  border-color: var(--accent);
+}
+
+.calendar-day.has-overdue .day-number-text::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.day-number {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.calendar-day.today .day-number {
+  color: var(--green);
+}
+
+.day-add-btn {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.day-add-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.calendar-day:hover .day-add-btn {
+  opacity: 1;
+}
+
+.day-add-btn:hover {
+  transform: scale(1.15);
+  background: var(--accent-dark);
+}
+
+.day-tasks {
+  margin-top: 4px;
+  flex: 1;
+}
+
+.day-task-count {
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.day-progress-bar {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--bg-hover);
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.day-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--green);
+  transition: width 0.4s;
+}
+
+.day-badges {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+}
+
+.day-badge {
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.day-badge.completed { background: color-mix(in srgb, var(--green) 20%, transparent); color: var(--green); }
+.day-badge.remaining { background: color-mix(in srgb, var(--blue) 20%, transparent); color: var(--blue); }
+.day-badge.overdue { background: color-mix(in srgb, var(--red) 20%, transparent); color: var(--red); }
+.day-badge.workload { background: color-mix(in srgb, var(--purple) 20%, transparent); color: var(--purple); }
+
+@media (max-width: 768px) {
+  .calendar-day { min-height: 60px; padding: 4px; }
+  .day-number { font-size: 12px; }
+  .day-task-count { font-size: 9px; }
+  .day-badges { display: none; }
+  .day-add-btn { opacity: 1; } /* Always show on mobile */
+}
+
+/* ==================== TASK CARDS ==================== */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-card {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  border: 1px solid var(--border-light);
+  border-left: 3px solid var(--priority-color, var(--gray));
+  transition: all 0.2s;
+  position: relative;
+}
+
+.task-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateX(2px);
+}
+
+.task-card.completed {
+  opacity: 0.6;
+}
+
+.task-card.completed .task-title {
+  text-decoration: line-through;
+}
+
+.task-card.cancelled {
+  opacity: 0.4;
+}
+
+.task-card.overdue:not(.completed):not(.cancelled) {
+  border-left-color: var(--red);
+}
+
+.task-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.task-status-mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 1;
+  margin-top: 2px;
+  transition: transform 0.15s;
+  background: var(--bg-tertiary);
+}
+
+.task-status-mark:hover {
+  transform: scale(1.15);
+}
+
+.task-checkbox {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 2px solid var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  margin-top: 2px;
+}
+
+.task-checkbox:hover {
+  border-color: var(--accent);
+}
+
+.task-checkbox.checked {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.task-checkbox.checked svg {
+  display: block;
+}
+
+.task-checkbox svg {
+  display: none;
+  width: 14px;
+  height: 14px;
+  color: white;
+}
+
+.task-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.task-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.task-meta-item svg { width: 14px; height: 14px; }
+
+.task-description {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  word-break: break-word;
+}
+
+.task-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.badge svg { width: 12px; height: 12px; }
+
+.badge-low { background: color-mix(in srgb, var(--priority-low) 15%, transparent); color: var(--priority-low); }
+.badge-medium { background: color-mix(in srgb, var(--priority-medium) 15%, transparent); color: var(--priority-medium); }
+.badge-high { background: color-mix(in srgb, var(--priority-high) 15%, transparent); color: var(--priority-high); }
+.badge-urgent { background: color-mix(in srgb, var(--priority-urgent) 15%, transparent); color: var(--priority-urgent); }
+
+.badge-not-started { background: color-mix(in srgb, var(--status-not-started) 15%, transparent); color: var(--status-not-started); }
+.badge-in-progress { background: color-mix(in srgb, var(--status-in-progress) 15%, transparent); color: var(--status-in-progress); }
+.badge-completed { background: color-mix(in srgb, var(--status-completed) 15%, transparent); color: var(--status-completed); }
+.badge-overdue { background: color-mix(in srgb, var(--status-overdue) 15%, transparent); color: var(--status-overdue); }
+.badge-cancelled { background: color-mix(in srgb, var(--status-cancelled) 15%, transparent); color: var(--status-cancelled); }
+
+.badge-category {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.badge-duration {
+  background: color-mix(in srgb, var(--purple) 12%, transparent);
+  color: var(--purple);
+}
+
+.task-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.task-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.task-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.task-btn.danger:hover {
+  background: var(--red);
+}
+
+.task-btn svg { width: 14px; height: 14px; }
+
+/* ==================== FORMS ==================== */
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .form-row { grid-template-columns: 1fr; }
+}
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.form-error {
+  font-size: 12px;
+  color: var(--red);
+  margin-top: 4px;
+}
+
+.duration-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.duration-preset {
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.duration-preset:hover, .duration-preset.active {
+  background: var(--accent);
+  color: white;
+}
+
+.duration-custom {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  margin-top: 8px;
+}
+
+.duration-custom .form-group { flex: 1; margin-bottom: 0; }
+
+.duration-display {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--purple) 10%, transparent);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--purple);
+  font-weight: 500;
+}
+
+.duration-warning {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--yellow) 15%, transparent);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--yellow);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.duration-warning svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* ==================== MODALS ==================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-xl);
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  background: var(--bg-secondary);
+  z-index: 1;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+
+.modal-close:hover {
+  background: var(--bg-hover);
+  color: var(--red);
+}
+
+.modal-body {
+  padding: 20px 24px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-color);
+}
+
+.btn {
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--accent-dark);
+}
+
+.btn-secondary {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-hover);
+}
+
+.btn-danger {
+  background: var(--red);
+  color: white;
+}
+
+.btn-danger:hover {
+  opacity: 0.9;
+}
+
+.btn svg { width: 16px; height: 16px; }
+
+/* ==================== FAB ==================== */
+.fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--purple));
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-lg);
+  z-index: 90;
+  transition: all 0.2s;
+}
+
+.fab:hover {
+  transform: scale(1.1);
+  box-shadow: 0 14px 40px rgba(99,102,241,0.4);
+}
+
+.fab svg { width: 24px; height: 24px; }
+
+/* ==================== TOAST ==================== */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  border-left: 3px solid var(--toast-color, var(--accent));
+  animation: toastIn 0.3s ease;
+  pointer-events: auto;
+  max-width: 400px;
+}
+
+@keyframes toastIn {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes toastOut {
+  to { transform: translateY(20px); opacity: 0; }
+}
+
+.toast.success { --toast-color: var(--green); }
+.toast.warning { --toast-color: var(--yellow); }
+.toast.error { --toast-color: var(--red); }
+.toast.info { --toast-color: var(--blue); }
+
+.toast-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--toast-color, var(--accent));
+  flex-shrink: 0;
+}
+
+.toast-action {
+  margin-left: auto;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ==================== PROGRESS BARS ==================== */
+.progress-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--purple));
+  transition: width 0.5s ease;
+}
+
+.progress-fill.green { background: var(--green); }
+.progress-fill.orange { background: var(--orange); }
+.progress-fill.red { background: var(--red); }
+
+/* ==================== CHARTS ==================== */
+.chart-container {
+  position: relative;
+  height: 200px;
+}
+
+.bar-chart {
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  height: 100%;
+  padding-bottom: 24px;
+  position: relative;
+}
+
+.bar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: end;
+  position: relative;
+}
+
+.bar {
+  width: 100%;
+  max-width: 32px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--accent), var(--accent-light));
+  transition: height 0.5s ease, background 0.2s;
+  min-height: 2px;
+  position: relative;
+}
+
+.bar:hover {
+  filter: brightness(1.1);
+}
+
+.bar-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  position: absolute;
+  bottom: -20px;
+}
+
+.bar-value {
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* ==================== HEATMAP ==================== */
+.heatmap {
+  display: grid;
+  grid-template-columns: repeat(53, 1fr);
+  gap: 3px;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+.heatmap-cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--bg-tertiary);
+  transition: all 0.15s;
+  cursor: pointer;
+}
+
+.heatmap-cell:hover {
+  transform: scale(1.5);
+  z-index: 1;
+  position: relative;
+}
+
+.heatmap-cell.level-1 { background: color-mix(in srgb, var(--green) 25%, var(--bg-tertiary)); }
+.heatmap-cell.level-2 { background: color-mix(in srgb, var(--green) 50%, var(--bg-tertiary)); }
+.heatmap-cell.level-3 { background: color-mix(in srgb, var(--green) 75%, var(--bg-tertiary)); }
+.heatmap-cell.level-4 { background: var(--green); }
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  justify-content: flex-end;
+}
+
+.heatmap-legend .heatmap-cell {
+  cursor: default;
+}
+
+.heatmap-legend .heatmap-cell:hover {
+  transform: none;
+}
+
+/* ==================== EMPTY STATES ==================== */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-muted);
+}
+
+.empty-state svg {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 16px;
+  opacity: 0.3;
+}
+
+.empty-state h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+}
+
+.empty-state p {
+  font-size: 13px;
+}
+
+/* ==================== TIMELINE ==================== */
+.timeline {
+  position: relative;
+  padding-left: 60px;
+}
+
+.timeline-item {
+  position: relative;
+  padding: 0 0 16px 0;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg-secondary);
+  z-index: 1;
+}
+
+.timeline-item::after {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 18px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border-color);
+}
+
+.timeline-item:last-child::after {
+  display: none;
+}
+
+.timeline-time {
+  position: absolute;
+  left: -60px;
+  top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  width: 36px;
+  text-align: right;
+}
+
+.timeline-content {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+/* ==================== REFLECTION ==================== */
+.reflection-section {
+  margin-top: 16px;
+}
+
+.reflection-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+  resize: vertical;
+}
+
+/* ==================== SETTINGS ==================== */
+.settings-section {
+  margin-bottom: 24px;
+}
+
+.settings-section h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--text-primary);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.setting-row:last-child { border-bottom: none; }
+
+.setting-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.setting-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Toggle switch */
+.toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background: var(--bg-tertiary);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.toggle.active {
+  background: var(--accent);
+}
+
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.2s;
+}
+
+.toggle.active::after {
+  transform: translateX(20px);
+}
+
+/* ==================== SEARCH & FILTERS ==================== */
+.toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+}
+
+.search-box svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+
+.search-box input {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.filter-pills {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.filter-pill:hover {
+  background: var(--bg-hover);
+}
+
+.filter-pill.active {
+  background: var(--accent);
+  color: white;
+}
+
+.sort-select {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+/* ==================== SECTION TITLES ==================== */
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title svg {
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+}
+
+.section-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+/* ==================== MISC ==================== */
+.motivational-quote {
+  text-align: center;
+  padding: 20px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, transparent), color-mix(in srgb, var(--purple) 8%, transparent));
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+  font-size: 16px;
+  font-style: italic;
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
+}
+
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--orange), var(--red));
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.streak-badge svg { width: 16px; height: 16px; }
+
+.gauge-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.gauge-info {
+  text-align: center;
+  margin-top: 12px;
+}
+
+.gauge-level {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tooltip {
+  position: relative;
+  display: inline-block;
+}
+
+.tooltip-text {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-primary);
+  color: var(--bg-secondary);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+  z-index: 10;
+  margin-bottom: 4px;
+  max-width: 300px;
+  white-space: normal;
+  width: max-content;
+  pointer-events: none;
+}
+
+.tooltip:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 16px 0;
+}
+
+.text-center { text-align: center; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mb-16 { margin-bottom: 16px; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.flex-center { display: flex; align-items: center; gap: 8px; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.wrap { flex-wrap: wrap; }
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 768px) {
+  .header { padding: 10px 12px; }
+  .header-left h1 { font-size: 16px; }
+  .header-left p { font-size: 10px; }
+  .clock-info .greeting { font-size: 12px; }
+  .clock-info .datetime { font-size: 11px; }
+  .nav-content { padding: 0 8px; }
+  .nav-tab { padding: 10px 10px; font-size: 12px; }
+  .nav-tab span { display: none; }
+  .main { padding: 12px; }
+  .card { padding: 14px; }
+  .stat-value { font-size: 22px; }
+  .month-pills { display: none; }
+  .current-month { font-size: 16px; min-width: auto; }
+  .fab { bottom: 16px; right: 16px; width: 48px; height: 48px; }
+  .fab svg { width: 20px; height: 20px; }
+  .modal { max-width: 100%; border-radius: var(--radius-lg); }
+  .modal-body { padding: 16px; }
+  .modal-header { padding: 16px; }
+  .section-title { font-size: 16px; }
+  .heatmap { grid-template-columns: repeat(53, minmax(10px, 1fr)); }
+  .heatmap-cell { width: 10px; height: 10px; }
+}
+
+/* ==================== ANIMATIONS ==================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==================== PRINT ==================== */
+@media print {
+  .header, .nav, .fab, .toast-container, .modal-overlay { display: none !important; }
+  .main { padding: 0; max-width: 100%; }
+  .view { display: block !important; }
+  .card { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+  body { background: white; color: black; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== HTML STRUCTURE ==================== -->
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1>2026 Daily To-Do Tracker</h1>
+        <p>Plan • Focus • Accomplish • Reflect</p>
+      </div>
+      <div class="header-right">
+        <div class="clock-info">
+          <div class="greeting" id="greeting">Good Morning</div>
+          <div class="datetime" id="datetime">—</div>
+        </div>
+        <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="nav" role="tablist">
+    <div class="nav-content">
+      <button class="nav-tab active" data-tab="dashboard" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-tab" data-tab="calendar" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Calendar</span>
+      </button>
+      <button class="nav-tab" data-tab="today" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Today</span>
+      </button>
+      <button class="nav-tab" data-tab="tasks" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Tasks</span>
+      </button>
+      <button class="nav-tab" data-tab="week" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+        <span>Week</span>
+      </button>
+      <button class="nav-tab" data-tab="month" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>
+        <span>Month</span>
+      </button>
+      <button class="nav-tab" data-tab="year" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 7h20M2 17h20M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg>
+        <span>Year</span>
+      </button>
+      <button class="nav-tab" data-tab="analytics" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Analytics</span>
+      </button>
+      <button class="nav-tab" data-tab="settings" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Dashboard View -->
+    <div class="view active" id="view-dashboard">
+      <div class="motivational-quote" id="motivationalQuote">"Small progress is still progress."</div>
+      <div class="grid grid-6 mb-16">
+        <div class="stat-card" style="--stat-color: var(--blue)">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <div class="stat-value" id="statTodayTasks">0</div>
+          <div class="stat-label">Today's Tasks</div>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--green)">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="stat-value" id="statCompleted">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--orange)">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="stat-value" id="statRemaining">0</div>
+          <div class="stat-label">Remaining</div>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--purple)">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+          <div class="stat-value" id="statCompletionRate">0%</div>
+          <div class="stat-label">Completion Rate</div>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--red)">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <div class="stat-value" id="statOverdue">0</div>
+          <div class="stat-label">Overdue</div>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--yellow)">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="stat-value" id="statHighPriority">0</div>
+          <div class="stat-label">High Priority</div>
+        </div>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-title">Today's Progress</div>
+          <div class="flex-center" style="justify-content: center; padding: 12px;">
+            <div class="circular-progress" id="todayCircularProgress" style="--size: 160px; --progress-color: var(--green);">
+              <svg width="160" height="160">
+                <circle class="bg-ring" cx="80" cy="80" r="70"/>
+                <circle class="progress-ring" cx="80" cy="80" r="70" stroke-dasharray="439.82" stroke-dashoffset="439.82"/>
+              </svg>
+              <div class="progress-text">
+                <div class="progress-number" id="todayProgressPercent">0%</div>
+                <div class="progress-label">Completed</div>
+              </div>
+            </div>
+          </div>
+          <div class="text-center mt-8" style="font-size: 13px; color: var(--text-muted);" id="todayProgressDetail">0 of 0 tasks completed</div>
+          <div class="text-center mt-8" style="font-size: 12px; color: var(--purple);" id="todayTimeProgress"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Productivity Score</div>
+          <div class="gauge-container">
+            <div class="circular-progress" id="scoreGauge" style="--size: 160px; --progress-color: var(--accent);">
+              <svg width="160" height="160">
+                <circle class="bg-ring" cx="80" cy="80" r="70"/>
+                <circle class="progress-ring" cx="80" cy="80" r="70" stroke-dasharray="439.82" stroke-dashoffset="439.82"/>
+              </svg>
+              <div class="progress-text">
+                <div class="progress-number" id="scoreNumber">0</div>
+                <div class="progress-label">/ 100</div>
+              </div>
+            </div>
+            <div class="gauge-info">
+              <div class="gauge-level" id="scoreLevel">Getting Started</div>
+              <div class="tooltip" style="margin-top: 8px;">
+                <span style="font-size: 12px; color: var(--text-muted); cursor: help;">ℹ️ How is this calculated?</span>
+                <span class="tooltip-text">Score = Task Completion (60%) + Priority Completion (15%) + Consistency (15%) + Time-Based Completion (10%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Streak & Workload</div>
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+            <div class="flex-between">
+              <span style="font-size: 13px; color: var(--text-muted);">Current Streak</span>
+              <span class="streak-badge" id="streakBadge">🔥 0 Days</span>
+            </div>
+            <div class="flex-between">
+              <span style="font-size: 13px; color: var(--text-muted);">Longest Streak</span>
+              <span style="font-weight: 600;" id="longestStreak">0 Days</span>
+            </div>
+            <div class="divider"></div>
+            <div>
+              <div class="flex-between mb-16">
+                <span style="font-size: 13px; color: var(--text-muted);">Estimated Workload</span>
+                <span style="font-weight: 600;" id="todayWorkload">0m</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill green" id="workloadProgress" style="width: 0%"></div></div>
+              <div class="flex-between mt-8" style="font-size: 12px; color: var(--text-muted);">
+                <span id="workloadCompleted">0m completed</span>
+                <span id="workloadRemaining">0m remaining</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-16">
+        <div class="flex-between mb-16">
+          <div class="card-title" style="margin-bottom: 0;">Upcoming Tasks</div>
+          <button class="btn btn-primary" onclick="App.openTaskModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Task
+          </button>
+        </div>
+        <div class="task-list" id="upcomingTasksList"></div>
+      </div>
+    </div>
+
+    <!-- Calendar View -->
+    <div class="view" id="view-calendar">
+      <div class="card">
+        <div class="calendar-header">
+          <div class="month-selector">
+            <button class="month-nav-btn" id="prevMonth" aria-label="Previous month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="current-month" id="currentMonthLabel">January 2026</div>
+            <button class="month-nav-btn" id="nextMonth" aria-label="Next month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <div class="month-pills" id="monthPills"></div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+      <div class="card mt-16" id="dateDetailPanel" style="display: none;">
+        <div class="flex-between mb-16">
+          <div>
+            <div class="card-title" id="dateDetailTitle" style="margin-bottom: 4px;">Selected Date</div>
+            <div style="font-size: 13px; color: var(--text-muted);" id="dateDetailStats"></div>
+          </div>
+          <button class="btn btn-primary" onclick="App.openTaskModal(null, App.state.selectedDate)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Task
+          </button>
+        </div>
+        <div class="task-list" id="dateDetailTasks"></div>
+      </div>
+    </div>
+
+    <!-- Today View -->
+    <div class="view" id="view-today">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="todayViewDate">Today</span>
+      </div>
+      <div class="grid grid-3 mb-16">
+        <div class="card text-center">
+          <div class="card-title">Task Completion</div>
+          <div class="circular-progress" id="todayTaskCircular" style="--size: 120px; --progress-color: var(--green); margin: 0 auto;">
+            <svg width="120" height="120">
+              <circle class="bg-ring" cx="60" cy="60" r="52"/>
+              <circle class="progress-ring" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+            </svg>
+            <div class="progress-text">
+              <div class="progress-number" id="todayTaskPercent" style="--font-size: 24px;">0%</div>
+            </div>
+          </div>
+          <div class="mt-8" style="font-size: 13px; color: var(--text-muted);" id="todayTaskDetail">0 / 0 tasks</div>
+        </div>
+        <div class="card text-center">
+          <div class="card-title">Time Completion</div>
+          <div class="circular-progress" id="todayTimeCircular" style="--size: 120px; --progress-color: var(--purple); margin: 0 auto;">
+            <svg width="120" height="120">
+              <circle class="bg-ring" cx="60" cy="60" r="52"/>
+              <circle class="progress-ring" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+            </svg>
+            <div class="progress-text">
+              <div class="progress-number" id="todayTimePercent" style="--font-size: 24px;">0%</div>
+            </div>
+          </div>
+          <div class="mt-8" style="font-size: 13px; color: var(--text-muted);" id="todayTimeDetail">0m / 0m</div>
+        </div>
+        <div class="card text-center">
+          <div class="card-title">Daily Score</div>
+          <div class="circular-progress" id="todayScoreCircular" style="--size: 120px; --progress-color: var(--accent); margin: 0 auto;">
+            <svg width="120" height="120">
+              <circle class="bg-ring" cx="60" cy="60" r="52"/>
+              <circle class="progress-ring" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+            </svg>
+            <div class="progress-text">
+              <div class="progress-number" id="todayScoreNumber" style="--font-size: 24px;">0</div>
+              <div class="progress-label" id="todayScoreLabel">/ 100</div>
+            </div>
+          </div>
+          <div class="mt-8" style="font-size: 13px; color: var(--text-muted);" id="todayScoreLevel">Getting Started</div>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title">Today's Tasks</div>
+          <div class="task-list" id="todayTasksList"></div>
+        </div>
+        <div>
+          <div class="card mb-16">
+            <div class="card-title">Daily Timeline</div>
+            <div id="timelineContainer"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Today's Accomplishments</div>
+            <div id="accomplishmentsList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-16">
+        <div class="card-title">End-of-Day Reflection</div>
+        <div class="reflection-section">
+          <div class="form-group">
+            <label class="form-label">What did I accomplish today?</label>
+            <textarea class="reflection-textarea" id="reflection-accomplishment" placeholder="List your achievements..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">What went well?</label>
+            <textarea class="reflection-textarea" id="reflection-wentWell" placeholder="Reflect on what worked..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">What should I improve tomorrow?</label>
+            <textarea class="reflection-textarea" id="reflection-improvement" placeholder="Areas for improvement..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Most important task tomorrow</label>
+            <input type="text" class="form-input" id="reflection-tomorrow" placeholder="Your top priority for tomorrow">
+          </div>
+          <button class="btn btn-primary" onclick="App.saveDailyReflection()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+            Save Reflection
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks View -->
+    <div class="view" id="view-tasks">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>All Tasks</span>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search tasks...">
+        </div>
+        <select class="sort-select" id="sortSelect">
+          <option value="date-asc">Date ↑</option>
+          <option value="date-desc">Date ↓</option>
+          <option value="priority-desc">Priority ↓</option>
+          <option value="priority-asc">Priority ↑</option>
+          <option value="status-asc">Status (Active First)</option>
+          <option value="duration-desc">Duration ↓</option>
+          <option value="duration-asc">Duration ↑</option>
+          <option value="created-desc">Created ↓</option>
+        </select>
+      </div>
+      <div class="filter-pills mb-16">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <button class="filter-pill" data-filter="today">Today</button>
+        <button class="filter-pill" data-filter="upcoming">Upcoming</button>
+        <button class="filter-pill" data-filter="completed">Completed</button>
+        <button class="filter-pill" data-filter="incomplete">Incomplete</button>
+        <button class="filter-pill" data-filter="overdue">Overdue</button>
+        <button class="filter-pill" data-filter="high">High Priority</button>
+      </div>
+      <div class="filter-pills mb-16">
+        <select class="sort-select" id="filterPriority">
+          <option value="">All Priorities</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+        <select class="sort-select" id="filterCategory">
+          <option value="">All Categories</option>
+        </select>
+        <select class="sort-select" id="filterStatus">
+          <option value="">All Statuses</option>
+          <option value="not-started">⚪ Not Started</option>
+          <option value="in-progress">🔵 In Progress</option>
+          <option value="completed">✅ Completed</option>
+          <option value="cancelled">🚫 Cancelled</option>
+        </select>
+        <button class="filter-pill" onclick="App.clearFilters()">Clear Filters</button>
+      </div>
+      <div class="task-list" id="allTasksList"></div>
+    </div>
+
+    <!-- Week View -->
+    <div class="view" id="view-week">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Weekly Overview</span>
+      </div>
+      <div class="grid grid-7 mb-16" id="weekGrid" style="grid-template-columns: repeat(7, 1fr);"></div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title">Weekly Progress</div>
+          <div class="chart-container">
+            <div class="bar-chart" id="weekChart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Weekly Review</div>
+          <div id="weekReviewStats"></div>
+          <div class="divider"></div>
+          <div class="form-group">
+            <label class="form-label">Weekly Reflection</label>
+            <textarea class="reflection-textarea" id="weeklyReflection" placeholder="Reflect on your week..."></textarea>
+            <button class="btn btn-primary mt-8" onclick="App.saveWeeklyReflection()">Save Weekly Reflection</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Month View -->
+    <div class="view" id="view-month">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/></svg>
+        <span id="monthViewTitle">Monthly Overview</span>
+      </div>
+      <div class="grid grid-4 mb-16">
+        <div class="stat-card" style="--stat-color: var(--blue)"><div class="stat-value" id="monthTotalTasks">0</div><div class="stat-label">Total Tasks</div></div>
+        <div class="stat-card" style="--stat-color: var(--green)"><div class="stat-value" id="monthCompletedTasks">0</div><div class="stat-label">Completed Tasks</div></div>
+        <div class="stat-card" style="--stat-color: var(--orange)"><div class="stat-value" id="monthIncompleteTasks">0</div><div class="stat-label">Incomplete Tasks</div></div>
+        <div class="stat-card" style="--stat-color: var(--red)"><div class="stat-value" id="monthOverdueTasks">0</div><div class="stat-label">Overdue Tasks</div></div>
+        <div class="stat-card" style="--stat-color: var(--purple)"><div class="stat-value" id="monthCompletionRate">0%</div><div class="stat-label">Completion Rate</div></div>
+        <div class="stat-card" style="--stat-color: var(--teal)"><div class="stat-value" id="monthAvgTasks">0</div><div class="stat-label">Avg Tasks/Day</div></div>
+        <div class="stat-card" style="--stat-color: var(--pink)"><div class="stat-value" id="monthWorkload">0m</div><div class="stat-label">Total Workload</div></div>
+        <div class="stat-card" style="--stat-color: var(--indigo)"><div class="stat-value" id="monthCompletedWorkload">0m</div><div class="stat-label">Completed Workload</div></div>
+      </div>
+      <div class="grid grid-2 mb-16">
+        <div class="card">
+          <div class="card-title">Daily Productivity</div>
+          <div class="chart-container"><div class="bar-chart" id="monthDailyChart"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Category Distribution</div>
+          <div id="monthCategoryChart"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Monthly Review</div>
+        <div class="form-group">
+          <label class="form-label">What did I accomplish?</label>
+          <textarea class="reflection-textarea" id="monthlyAccomplishments" placeholder="Your monthly achievements..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">What were my biggest priorities?</label>
+          <textarea class="reflection-textarea" id="monthlyPriorities" placeholder="Your priorities..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">What tasks were repeatedly postponed?</label>
+          <textarea class="reflection-textarea" id="monthlyPostponed" placeholder="Postponed tasks..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">What should I improve next month?</label>
+          <textarea class="reflection-textarea" id="monthlyImprovement" placeholder="Improvement areas..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Best achievement of the month</label>
+          <input type="text" class="form-input" id="monthlyBest" placeholder="Your best achievement">
+        </div>
+        <button class="btn btn-primary" onclick="App.saveMonthlyReflection()">Save Monthly Reflection</button>
+      </div>
+    </div>
+
+    <!-- Year View -->
+    <div class="view" id="view-year">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 7h20M2 17h20M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg>
+        <span>Your 2026 Productivity Journey</span>
+      </div>
+      <div class="grid grid-4 mb-16">
+        <div class="stat-card" style="--stat-color: var(--blue)"><div class="stat-value" id="yearTotal">0</div><div class="stat-label">Total Tasks</div></div>
+        <div class="stat-card" style="--stat-color: var(--green)"><div class="stat-value" id="yearCompleted">0</div><div class="stat-label">Completed</div></div>
+        <div class="stat-card" style="--stat-color: var(--orange)"><div class="stat-value" id="yearRemaining">0</div><div class="stat-label">Remaining</div></div>
+        <div class="stat-card" style="--stat-color: var(--red)"><div class="stat-value" id="yearOverdue">0</div><div class="stat-label">Overdue</div></div>
+      </div>
+      <div class="card mb-16">
+        <div class="card-title">2026 Productivity Heatmap</div>
+        <div class="heatmap" id="yearHeatmap"></div>
+        <div class="heatmap-legend">
+          <span>Less</span>
+          <div class="heatmap-cell"></div>
+          <div class="heatmap-cell level-1"></div>
+          <div class="heatmap-cell level-2"></div>
+          <div class="heatmap-cell level-3"></div>
+          <div class="heatmap-cell level-4"></div>
+          <span>More</span>
+        </div>
+      </div>
+      <div class="card mb-16">
+        <div class="card-title">Monthly Completion</div>
+        <div id="yearMonthlyBars"></div>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-title">Most Productive Month</div>
+          <div style="font-size: 24px; font-weight: 700;" id="yearBestMonth">—</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Longest Streak</div>
+          <div style="font-size: 24px; font-weight: 700;" id="yearLongestStreak">0 Days</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Total Productive Days</div>
+          <div style="font-size: 24px; font-weight: 700;" id="yearProductiveDays">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytics View -->
+    <div class="view" id="view-analytics">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Analytics Dashboard</span>
+      </div>
+      <div class="grid grid-4 mb-16">
+        <div class="stat-card" style="--stat-color: var(--blue)"><div class="stat-value" id="analyticsTotal">0</div><div class="stat-label">Tasks Created</div></div>
+        <div class="stat-card" style="--stat-color: var(--green)"><div class="stat-value" id="analyticsCompleted">0</div><div class="stat-label">Tasks Completed</div></div>
+        <div class="stat-card" style="--stat-color: var(--red)"><div class="stat-value" id="analyticsOverdue">0</div><div class="stat-label">Tasks Overdue</div></div>
+        <div class="stat-card" style="--stat-color: var(--purple)"><div class="stat-value" id="analyticsAvgCompletion">0%</div><div class="stat-label">Avg Completion</div></div>
+      </div>
+      <div class="grid grid-2 mb-16">
+        <div class="card">
+          <div class="card-title">Priority Distribution</div>
+          <div id="priorityChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Category Distribution</div>
+          <div id="categoryChart"></div>
+        </div>
+      </div>
+      <div class="grid grid-2 mb-16">
+        <div class="card">
+          <div class="card-title">Estimated vs Actual Time</div>
+          <div id="estimationChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Workload by Category</div>
+          <div id="workloadChart"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Estimation Accuracy</div>
+        <div id="estimationAccuracy"></div>
+      </div>
+    </div>
+
+    <!-- Settings View -->
+    <div class="view" id="view-settings">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>
+        <span>Settings</span>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="settings-section">
+            <h3>Appearance</h3>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Theme</div>
+                <div class="setting-desc">Choose your preferred theme</div>
+              </div>
+              <select class="form-select" id="settingTheme" style="width: auto;">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="auto">Auto</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Start Day</div>
+                <div class="setting-desc">First day of the week</div>
+              </div>
+              <select class="form-select" id="settingStartDay" style="width: auto;">
+                <option value="monday">Monday</option>
+                <option value="sunday">Sunday</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Time Format</div>
+                <div class="setting-desc">12-hour or 24-hour</div>
+              </div>
+              <select class="form-select" id="settingTimeFormat" style="width: auto;">
+                <option value="12">12-hour</option>
+                <option value="24">24-hour</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Enable Animations</div>
+                <div class="setting-desc">Smooth transitions and effects</div>
+              </div>
+              <div class="toggle active" id="settingAnimations" data-setting="animations"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="settings-section">
+            <h3>Task Defaults</h3>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Default Priority</div>
+                <div class="setting-desc">Priority for new tasks</div>
+              </div>
+              <select class="form-select" id="settingDefaultPriority" style="width: auto;">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Default Category</div>
+                <div class="setting-desc">Category for new tasks</div>
+              </div>
+              <select class="form-select" id="settingDefaultCategory" style="width: auto;"></select>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Default Estimated Duration</div>
+                <div class="setting-desc">Minutes (0 = no default)</div>
+              </div>
+              <input type="number" class="form-input" id="settingDefaultDuration" style="width: 80px;" min="0" value="0">
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Daily Work Capacity</div>
+                <div class="setting-desc">Target hours per day (0 = none)</div>
+              </div>
+              <input type="number" class="form-input" id="settingDailyCapacity" style="width: 80px;" min="0" value="0">
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="settings-section">
+            <h3>Display</h3>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Show Completed Tasks</div>
+                <div class="setting-desc">Display completed tasks in lists</div>
+              </div>
+              <div class="toggle active" id="settingShowCompleted" data-setting="showCompleted"></div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Show Overdue Tasks</div>
+                <div class="setting-desc">Display overdue indicators</div>
+              </div>
+              <div class="toggle active" id="settingShowOverdue" data-setting="showOverdue"></div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Confirm Before Deleting</div>
+                <div class="setting-desc">Ask before removing tasks</div>
+              </div>
+              <div class="toggle active" id="settingConfirmDelete" data-setting="confirmDelete"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="settings-section">
+            <h3>Sync Across Devices</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5;">
+              When this tracker is opened through Claude, tasks auto-sync to your Claude account in the background — open it on your phone, then your laptop, and it catches up automatically. Sync happens shortly after each change and again whenever you switch back to this tab.
+            </p>
+            <div id="syncStatus" style="font-size: 12px; color: var(--text-muted); margin-top: 8px; font-weight: 600;"></div>
+            <div class="divider" style="margin: 14px 0;"></div>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+              As a backup, or if you're using a downloaded copy that can't auto-sync, you can export/import a sync file manually — matching tasks are merged, updating only what's newer, so nothing gets duplicated.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
+              <button class="btn btn-secondary" onclick="App.exportJSON()">⬆️ Export Sync File</button>
+              <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">⬇️ Import Sync File</button>
+              <input type="file" id="importFile" accept=".json" style="display: none;" onchange="App.importJSON(event)">
+            </div>
+            <div id="manualSyncStatus" style="font-size: 11px; color: var(--text-muted); margin-top: 8px;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="settings-section">
+            <h3>Data Management</h3>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
+              <button class="btn btn-secondary" onclick="App.exportCSV()">Export CSV</button>
+              <button class="btn btn-secondary" onclick="App.printMonthlyReport()">Print Monthly Report</button>
+              <div class="divider"></div>
+              <button class="btn btn-secondary" onclick="App.loadDemoData()">Load Demo Data</button>
+              <button class="btn btn-danger" onclick="App.resetData()">Reset Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="App.openTaskModal()" aria-label="Add task">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<!-- Task Modal -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="taskModalTitle">Add Task</div>
+      <button class="modal-close" onclick="App.closeTaskModal()" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="taskForm" onsubmit="event.preventDefault(); App.saveTask();">
+        <input type="hidden" id="taskId">
+        <div class="form-group">
+          <label class="form-label" for="taskTitle">Task Title *</label>
+          <input type="text" class="form-input" id="taskTitle" required placeholder="Enter task title">
+          <div class="form-error" id="titleError"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="taskDescription">Description</label>
+          <textarea class="form-textarea" id="taskDescription" placeholder="Optional description"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="taskDate">Date *</label>
+            <input type="date" class="form-input" id="taskDate" required min="2026-01-01" max="2026-12-31">
+            <div class="form-error" id="dateError"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="taskCategory">Category</label>
+            <select class="form-select" id="taskCategory"></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="taskStartTime">Start Time</label>
+            <input type="time" class="form-input" id="taskStartTime">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="taskEndTime">End Time</label>
+            <input type="time" class="form-input" id="taskEndTime">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="taskPriority">Priority</label>
+            <select class="form-select" id="taskPriority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="taskStatus">Status</label>
+            <select class="form-select" id="taskStatus">
+              <option value="not-started">⚪ Not Started</option>
+              <option value="in-progress">🔵 In Progress</option>
+              <option value="completed">✅ Completed</option>
+              <option value="cancelled">🚫 Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="taskRecurring">Recurring</label>
+          <select class="form-select" id="taskRecurring">
+            <option value="none">None</option>
+            <option value="daily">Daily</option>
+            <option value="weekdays">Weekdays</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+        
+        <!-- New Structured Reminder Input -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="taskReminder">Reminder</label>
+            <select class="form-select" id="taskReminder">
+              <option value="null">None</option>
+              <option value="0">At start time</option>
+              <option value="5">5 min before</option>
+              <option value="10">10 min before</option>
+              <option value="15">15 min before</option>
+              <option value="30">30 min before</option>
+              <option value="60">1 hour before</option>
+              <option value="custom">Custom (min)</option>
+            </select>
+          </div>
+          <div class="form-group" id="reminderCustomGroup" style="display: none;">
+            <label class="form-label" for="taskReminderCustom">Custom Minutes Before</label>
+            <input type="number" class="form-input" id="taskReminderCustom" min="0" value="10">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Estimated Duration</label>
+          <div class="duration-presets" id="durationPresets">
+            <button type="button" class="duration-preset" data-minutes="5">5 min</button>
+            <button type="button" class="duration-preset" data-minutes="10">10 min</button>
+            <button type="button" class="duration-preset" data-minutes="15">15 min</button>
+            <button type="button" class="duration-preset" data-minutes="20">20 min</button>
+            <button type="button" class="duration-preset" data-minutes="30">30 min</button>
+            <button type="button" class="duration-preset" data-minutes="45">45 min</button>
+            <button type="button" class="duration-preset" data-minutes="60">1 hour</button>
+            <button type="button" class="duration-preset" data-minutes="90">1h 30m</button>
+            <button type="button" class="duration-preset" data-minutes="120">2 hours</button>
+            <button type="button" class="duration-preset" data-minutes="180">3 hours</button>
+            <button type="button" class="duration-preset" data-minutes="240">4 hours</button>
+            <button type="button" class="duration-preset" data-minutes="300">5 hours</button>
+            <button type="button" class="duration-preset" data-minutes="custom">Custom</button>
+          </div>
+          <div class="duration-custom" id="durationCustom" style="display: none;">
+            <div class="form-group">
+              <label class="form-label" for="durationHours">Hours</label>
+              <input type="number" class="form-input" id="durationHours" min="0" max="24" value="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="durationMinutes">Minutes</label>
+              <input type="number" class="form-input" id="durationMinutes" min="0" max="59" value="0">
+            </div>
+          </div>
+          <div class="form-group mt-8">
+            <label class="form-label" for="durationNatural">Or type natural language</label>
+            <input type="text" class="form-input" id="durationNatural" placeholder="e.g. 1h 35m, 90 minutes, 2 hours 20 min">
+          </div>
+          <div class="duration-display" id="durationDisplay" style="display: none;"></div>
+          <div class="duration-warning" id="durationWarning" style="display: none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span id="durationWarningText"></span>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="taskNotes">Notes</label>
+          <textarea class="form-textarea" id="taskNotes" placeholder="Additional notes"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="App.closeTaskModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="App.saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width: 400px;">
+    <div class="modal-header">
+      <div class="modal-title" id="confirmTitle">Confirm</div>
+      <button class="modal-close" onclick="App.closeConfirm()" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="font-size: 14px; color: var(--text-secondary);"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="App.closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirmBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ==================== JAVASCRIPT ==================== */
+
+/* ========== APPLICATION STATE ========== */
+const App = {
+  state: {
+    tasks: [],
+    reflections: { daily: {}, weekly: {}, monthly: {} },
+    categories: [
+      { id: 'teaching', label: 'Teaching', color: '#8b5cf6', icon: '📚' },
+      { id: 'research', label: 'Research', color: '#3b82f6', icon: '🔬' },
+      { id: 'administration', label: 'Administration', color: '#6b7280', icon: '📋' },
+      { id: 'study', label: 'Study', color: '#14b8a6', icon: '✏️' },
+      { id: 'work', label: 'Work', color: '#6366f1', icon: '💼' },
+      { id: 'personal', label: 'Personal', color: '#ec4899', icon: '🏠' },
+      { id: 'health', label: 'Health', color: '#10b981', icon: '💪' },
+      { id: 'finance', label: 'Finance', color: '#f59e0b', icon: '💰' },
+      { id: 'family', label: 'Family', color: '#f97316', icon: '👨‍👩‍👧' },
+      { id: 'meeting', label: 'Meeting', color: '#06b6d4', icon: '👥' },
+      { id: 'project', label: 'Project', color: '#8b5cf6', icon: '🎯' },
+      { id: 'important', label: 'Important', color: '#ef4444', icon: '⭐' },
+      { id: 'other', label: 'Other', color: '#6b7280', icon: '📝' }
+    ],
+    settings: {
+      theme: 'light',
+      startDay: 'monday',
+      timeFormat: '12',
+      defaultPriority: 'medium',
+      defaultCategory: 'work',
+      showCompleted: true,
+      showOverdue: true,
+      animations: true,
+      confirmDelete: true,
+      defaultDuration: 0,
+      dailyCapacity: 0
+    },
+    selectedMonth: 0,
+    selectedDate: null,
+    currentView: 'dashboard',
+    searchQuery: '',
+    filters: { quick: 'all', priority: '', category: '', status: '' },
+    sort: 'date-asc',
+    deletedTask: null,
+    confirmCallback: null
+  },
+  
+  async init() {
+    await this.loadData();
+    this.initClock();
+    this.initNavigation();
+    this.initTheme();
+    this.initSettings();
+    this.initCalendar();
+    this.initTaskModal();
+    this.initSearch();
+    this.initFilters();
+    this.initSort();
+    this.initMonthPills();
+    this.initKeyboardShortcuts();
+    this.initReminders();
+    this.setCurrentDate();
+    this.renderAll();
+    this.showMotivationalQuote();
+    this.initCloudSync();
+  },
+
+  /* ========== STORAGE (local cache + cross-device cloud sync) ========== */
+  // Local cache keeps the app instant and offline-safe on this device.
+  // Cloud sync (window.storage, tied to the Claude account) is what makes
+  // tasks show up the same way on every device — only available when this
+  // tracker is opened through Claude rather than as a downloaded file.
+  async loadData() {
+    try {
+      const tasks = localStorage.getItem('tracker_tasks');
+      if (tasks) this.state.tasks = JSON.parse(tasks);
+      
+      const reflections = localStorage.getItem('tracker_reflections');
+      if (reflections) this.state.reflections = JSON.parse(reflections);
+      
+      const settings = localStorage.getItem('tracker_settings');
+      if (settings) Object.assign(this.state.settings, JSON.parse(settings));
+      
+      const selectedMonth = localStorage.getItem('tracker_selectedMonth');
+      if (selectedMonth !== null) this.state.selectedMonth = parseInt(selectedMonth);
+      
+      const selectedDate = localStorage.getItem('tracker_selectedDate');
+      if (selectedDate) this.state.selectedDate = selectedDate;
+    } catch (e) {
+      console.error('Error loading local data:', e);
+    }
+
+    this.cloudAvailable = !!(window.storage && typeof window.storage.get === 'function' && typeof window.storage.set === 'function');
+    if (!this.cloudAvailable) return;
+
+    try {
+      const localSavedAt = parseInt(localStorage.getItem('tracker_savedAt') || '0', 10);
+      const result = await window.storage.get('trackerCloudData', false);
+      if (result && result.value) {
+        const cloud = JSON.parse(result.value);
+        if (cloud.savedAt && cloud.savedAt > localSavedAt) {
+          this.applyCloudData(cloud);
+          this.persistLocalCache(cloud.savedAt);
+        }
+      }
+    } catch (e) {
+      // No cloud record yet on this account (first time this tracker has
+      // synced anywhere) — bootstrap the cloud copy from local data.
+      this.scheduleCloudSync();
+    }
+  },
+
+  applyCloudData(cloud) {
+    if (cloud.tasks) this.state.tasks = cloud.tasks;
+    if (cloud.reflections) this.state.reflections = cloud.reflections;
+    if (cloud.settings) Object.assign(this.state.settings, cloud.settings);
+    if (cloud.selectedMonth !== undefined) this.state.selectedMonth = cloud.selectedMonth;
+    if (cloud.selectedDate) this.state.selectedDate = cloud.selectedDate;
+  },
+
+  persistLocalCache(savedAt) {
+    localStorage.setItem('tracker_tasks', JSON.stringify(this.state.tasks));
+    localStorage.setItem('tracker_reflections', JSON.stringify(this.state.reflections));
+    localStorage.setItem('tracker_settings', JSON.stringify(this.state.settings));
+    localStorage.setItem('tracker_selectedMonth', this.state.selectedMonth);
+    if (this.state.selectedDate) localStorage.setItem('tracker_selectedDate', this.state.selectedDate);
+    localStorage.setItem('tracker_savedAt', String(savedAt));
+  },
+
+  saveTasks() {
+    localStorage.setItem('tracker_tasks', JSON.stringify(this.state.tasks));
+    this.scheduleCloudSync();
+  },
+
+  saveReflections() {
+    localStorage.setItem('tracker_reflections', JSON.stringify(this.state.reflections));
+    this.scheduleCloudSync();
+  },
+
+  saveSettings() {
+    localStorage.setItem('tracker_settings', JSON.stringify(this.state.settings));
+    this.scheduleCloudSync();
+  },
+
+  saveSelectedMonth() {
+    localStorage.setItem('tracker_selectedMonth', this.state.selectedMonth);
+    this.scheduleCloudSync();
+  },
+
+  saveSelectedDate() {
+    if (this.state.selectedDate) {
+      localStorage.setItem('tracker_selectedDate', this.state.selectedDate);
+      this.scheduleCloudSync();
+    }
+  },
+
+  // Debounce cloud writes so rapid successive edits (e.g. toggling several
+  // tasks in a row) collapse into one network call instead of many.
+  scheduleCloudSync() {
+    if (!this.cloudAvailable) return;
+    clearTimeout(this._cloudSyncTimer);
+    this._cloudSyncTimer = setTimeout(() => this.pushCloudSync(), 800);
+  },
+
+  async pushCloudSync() {
+    if (!this.cloudAvailable) return;
+    const savedAt = Date.now();
+    const payload = {
+      tasks: this.state.tasks,
+      reflections: this.state.reflections,
+      settings: this.state.settings,
+      selectedMonth: this.state.selectedMonth,
+      selectedDate: this.state.selectedDate,
+      savedAt
+    };
+    try {
+      await window.storage.set('trackerCloudData', JSON.stringify(payload), false);
+      localStorage.setItem('tracker_savedAt', String(savedAt));
+      this.updateSyncIndicator('synced', savedAt);
+    } catch (e) {
+      console.error('Cloud sync failed:', e);
+      this.updateSyncIndicator('error');
+    }
+  },
+
+  // Pull happens when the tab becomes visible/focused, and on a light
+  // interval while it stays open, so a session left open on the laptop
+  // picks up edits made meanwhile on the phone.
+  initCloudSync() {
+    if (!this.cloudAvailable) {
+      this.updateSyncIndicator('unavailable');
+      return;
+    }
+    this.updateSyncIndicator('synced', parseInt(localStorage.getItem('tracker_savedAt') || '0', 10) || Date.now());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') this.pullCloudSyncIfNewer();
+    });
+    window.addEventListener('focus', () => this.pullCloudSyncIfNewer());
+    setInterval(() => this.pullCloudSyncIfNewer(), 60000);
+  },
+
+  async pullCloudSyncIfNewer() {
+    if (!this.cloudAvailable) return;
+    try {
+      const localSavedAt = parseInt(localStorage.getItem('tracker_savedAt') || '0', 10);
+      const result = await window.storage.get('trackerCloudData', false);
+      if (result && result.value) {
+        const cloud = JSON.parse(result.value);
+        if (cloud.savedAt && cloud.savedAt > localSavedAt) {
+          this.applyCloudData(cloud);
+          this.persistLocalCache(cloud.savedAt);
+          this.renderAll();
+          this.updateSyncIndicator('synced', cloud.savedAt);
+          this.showToast('Synced latest tasks from your other device', 'info');
+        }
+      }
+    } catch (e) {
+      // No cloud record yet, or a transient read error — safe to ignore.
+    }
+  },
+
+  updateSyncIndicator(status, savedAt) {
+    this._syncStatus = { status, savedAt };
+    const el = document.getElementById('syncStatus');
+    if (!el) return;
+    const formatWhen = (ts) => {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' at ' +
+        d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    };
+    if (status === 'synced') {
+      el.innerHTML = `☁️ Auto-sync active — last synced ${formatWhen(savedAt)}`;
+    } else if (status === 'error') {
+      el.innerHTML = `⚠️ Auto-sync hit an error — your tasks are still saved on this device, will retry`;
+    } else {
+      el.innerHTML = `📴 Auto-sync unavailable — this copy isn't open through Claude, so it can't reach your other devices. Use Export/Import below instead.`;
+    }
+  },
+
+  /* ========== CLOCK & GREETING ========== */
+  initClock() {
+    const update = () => {
+      const now = new Date();
+      const hour = now.getHours();
+      let greeting = 'Good Evening';
+      if (hour < 12) greeting = 'Good Morning';
+      else if (hour < 18) greeting = 'Good Afternoon';
+      
+      document.getElementById('greeting').textContent = greeting;
+      
+      const timeFormat = this.state.settings.timeFormat === '24';
+      let timeStr;
+      if (timeFormat) {
+        timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+      } else {
+        timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      }
+      const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      document.getElementById('datetime').textContent = `${dateStr} • ${timeStr}`;
+    };
+    update();
+    setInterval(update, 1000);
+  },
+
+  /* ========== NAVIGATION ========== */
+  initNavigation() {
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.tab;
+        this.switchView(target);
+      });
+    });
+  },
+
+  switchView(view) {
+    this.state.currentView = view;
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === view));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(`view-${view}`).classList.add('active');
+    this.renderView(view);
+  },
+
+  renderView(view) {
+    switch(view) {
+      case 'dashboard': this.renderDashboard(); break;
+      case 'calendar': this.renderCalendar(); break;
+      case 'today': this.renderToday(); break;
+      case 'tasks': this.renderTasks(); break;
+      case 'week': this.renderWeek(); break;
+      case 'month': this.renderMonth(); break;
+      case 'year': this.renderYear(); break;
+      case 'analytics': this.renderAnalytics(); break;
+      case 'settings': this.renderSettings(); break;
+    }
+  },
+
+  renderAll() {
+    this.renderView(this.state.currentView);
+  },
+
+  /* ========== THEME ========== */
+  initTheme() {
+    this.applyTheme();
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'light' ? 'dark' : 'light';
+      this.state.settings.theme = next;
+      this.applyTheme();
+      this.saveSettings();
+    });
+  },
+
+  applyTheme() {
+    let theme = this.state.settings.theme;
+    if (theme === 'auto') {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+    const icon = document.getElementById('themeIcon');
+    if (theme === 'dark') {
+      icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+    } else {
+      icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    }
+  },
+
+  /* ========== DATE UTILITIES ========== */
+  formatDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  },
+
+  formatTime(timeStr) {
+    if (!timeStr) return '';
+    if (this.state.settings.timeFormat === '24') return timeStr;
+    const [h, m] = timeStr.split(':');
+    const hour = parseInt(h);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const hour12 = hour % 12 || 12;
+    return `${hour12}:${m} ${ampm}`;
+  },
+
+  todayStr() {
+    const now = new Date();
+    return this.dateToStr(now);
+  },
+
+  dateToStr(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  },
+
+  isToday(dateStr) {
+    return dateStr === this.todayStr();
+  },
+
+  isOverdue(task) {
+    if (task.status === 'completed' || task.status === 'cancelled') return false;
+    const today = this.todayStr();
+    return task.date < today;
+  },
+
+  getDaysInMonth(year, month) {
+    return new Date(year, month + 1, 0).getDate();
+  },
+
+  getFirstDayOfMonth(year, month) {
+    let firstDay = new Date(year, month, 1).getDay();
+    if (this.state.settings.startDay === 'monday') {
+      firstDay = firstDay === 0 ? 6 : firstDay - 1;
+    }
+    return firstDay;
+  },
+
+  /* ========== DURATION PARSER & FORMATTER ========== */
+  parseDuration(text) {
+    if (!text || typeof text !== 'string') return null;
+    text = text.trim().toLowerCase();
+    if (!text) return null;
+    
+    const pureNum = parseInt(text);
+    if (!isNaN(pureNum) && text.match(/^\d+$/) && pureNum >= 0) {
+      return pureNum;
+    }
+    
+    let totalMinutes = 0;
+    let matched = false;
+    
+    const hourMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:h|hr|hour|hours)/);
+    const minMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:m|min|minute|minutes)/);
+    
+    if (hourMatch) {
+      totalMinutes += Math.round(parseFloat(hourMatch[1]) * 60);
+      matched = true;
+    }
+    if (minMatch) {
+      totalMinutes += parseInt(minMatch[1]);
+      matched = true;
+    }
+    
+    if (!matched) {
+      const decimalHours = text.match(/^(\d+(?:\.\d+)?)\s*(?:h|hr|hour|hours)$/);
+      if (decimalHours) {
+        totalMinutes = Math.round(parseFloat(decimalHours[1]) * 60);
+        matched = true;
+      }
+    }
+    
+    if (!matched) {
+      const justNum = text.match(/^(\d+)\s*$/);
+      if (justNum) {
+        totalMinutes = parseInt(justNum[1]);
+        matched = true;
+      }
+    }
+    
+    return matched && totalMinutes >= 0 ? totalMinutes : null;
+  },
+
+  formatDuration(minutes) {
+    if (minutes === null || minutes === undefined || isNaN(minutes)) return '—';
+    if (minutes === 0) return '0m';
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    if (h === 0) return `${m}m`;
+    if (m === 0) return `${h}h`;
+    return `${h}h ${m}m`;
+  },
+
+  formatDurationLong(minutes) {
+    if (minutes === null || minutes === undefined || isNaN(minutes)) return '—';
+    if (minutes === 0) return '0 minutes';
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    if (h === 0) return `${m} minute${m !== 1 ? 's' : ''}`;
+    if (m === 0) return `${h} hour${h !== 1 ? 's' : ''}`;
+    return `${h} hour${h !== 1 ? 's' : ''} ${m} minute${m !== 1 ? 's' : ''}`;
+  },
+
+  /* ========== TASK CRUD ========== */
+  generateId() {
+    return 'task_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+  },
+
+  addTask(taskData) {
+    const task = {
+      id: this.generateId(),
+      title: taskData.title,
+      description: taskData.description || '',
+      date: taskData.date,
+      startTime: taskData.startTime || null,
+      endTime: taskData.endTime || null,
+      priority: taskData.priority || 'medium',
+      category: taskData.category || 'work',
+      status: taskData.status || 'not-started',
+      completed: taskData.status === 'completed',
+      completedAt: taskData.status === 'completed' ? new Date().toISOString() : null,
+      recurring: taskData.recurring || 'none',
+      recurrenceId: null,
+      reminderMinutesBefore: taskData.reminderMinutesBefore !== undefined ? taskData.reminderMinutesBefore : null,
+      reminderTriggered: false,
+      notes: taskData.notes || '',
+      estimatedDurationMinutes: taskData.estimatedDurationMinutes || null,
+      actualDurationMinutes: null,
+      timerStartedAt: null,
+      timerPausedAt: null,
+      timerCompletedAt: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    
+    this.state.tasks.push(task);
+    
+    if (task.recurring && task.recurring !== 'none') {
+      const recurrenceId = this.generateId();
+      task.recurrenceId = recurrenceId;
+      this.generateRecurringInstances(task, recurrenceId);
+    }
+    
+    this.saveTasks();
+    this.renderAll();
+    return task;
+  },
+
+  generateRecurringInstances(parentTask, recurrenceId) {
+    const startDate = new Date(parentTask.date + 'T00:00:00');
+    const instances = [];
+    
+    for (let i = 1; ; i++) {
+      let nextDate = new Date(startDate);
+      
+      switch(parentTask.recurring) {
+        case 'daily':
+          nextDate.setDate(nextDate.getDate() + i);
+          break;
+        case 'weekdays':
+          nextDate.setDate(nextDate.getDate() + i);
+          if (nextDate.getDay() === 0 || nextDate.getDay() === 6) continue; 
+          break;
+        case 'weekly':
+          nextDate.setDate(nextDate.getDate() + (i * 7));
+          break;
+        case 'monthly':
+          nextDate.setMonth(nextDate.getMonth() + i);
+          break;
+      }
+      
+      if (nextDate.getFullYear() > 2026) break;
+      if (nextDate.getFullYear() < 2026) continue;
+      
+      const dateStr = this.dateToStr(nextDate);
+      
+      const exists = this.state.tasks.some(t => 
+        t.recurrenceId === recurrenceId && t.date === dateStr
+      );
+      if (exists) continue;
+      
+      instances.push({
+        ...parentTask,
+        id: this.generateId(),
+        date: dateStr,
+        completed: false,
+        completedAt: null,
+        status: 'not-started',
+        recurrenceId: recurrenceId,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+    }
+    
+    this.state.tasks.push(...instances);
+  },
+
+  updateTask(id, updates) {
+    const task = this.state.tasks.find(t => t.id === id);
+    if (!task) return;
+    
+    Object.assign(task, updates);
+    task.updatedAt = new Date().toISOString();
+    
+    if (updates.status === 'completed' && !task.completed) {
+      task.completed = true;
+      task.completedAt = new Date().toISOString();
+    } else if (updates.status && updates.status !== 'completed') {
+      task.completed = false;
+      task.completedAt = null;
+    }
+    
+    this.saveTasks();
+    this.renderAll();
+  },
+
+  deleteTask(id) {
+    const task = this.state.tasks.find(t => t.id === id);
+    if (!task) return;
+    
+    this.state.deletedTask = { ...task };
+    this.state.tasks = this.state.tasks.filter(t => t.id !== id);
+    this.saveTasks();
+    this.renderAll();
+    
+    this.showToast('Task deleted', 'warning', { label: 'Undo', callback: () => this.undoDelete() });
+  },
+
+  undoDelete() {
+    if (!this.state.deletedTask) return;
+    this.state.tasks.push(this.state.deletedTask);
+    this.state.deletedTask = null;
+    this.saveTasks();
+    this.renderAll();
+    this.showToast('Task restored', 'success');
+  },
+
+  toggleComplete(id) {
+    const task = this.state.tasks.find(t => t.id === id);
+    if (!task) return;
+    
+    if (task.completed) {
+      task.completed = false;
+      task.status = 'in-progress';
+      task.completedAt = null;
+    } else {
+      task.completed = true;
+      task.status = 'completed';
+      task.completedAt = new Date().toISOString();
+    }
+    task.updatedAt = new Date().toISOString();
+    this.saveTasks();
+    this.renderAll();
+    
+    if (task.completed) {
+      this.showToast('Task completed!', 'success');
+    }
+  },
+
+  /* ========== REMINDERS & NOTIFICATIONS ========== */
+  initReminders() {
+    if (!("Notification" in window)) return;
+    
+    const hasReminders = this.state.tasks.some(t => t.reminderMinutesBefore !== null && t.reminderMinutesBefore !== undefined);
+    if (hasReminders && Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+    
+    setInterval(() => this.checkReminders(), 15000); // Check every 15s
+  },
+
+  checkReminders() {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    
+    const now = new Date();
+    this.state.tasks.forEach(task => {
+      if (task.reminderTriggered || !task.startTime || task.reminderMinutesBefore === null || task.reminderMinutesBefore === undefined) return;
+      if (task.status === 'completed' || task.status === 'cancelled') return;
+      
+      const taskDate = new Date(task.date + 'T' + task.startTime + ':00');
+      const reminderTime = new Date(taskDate.getTime() - (task.reminderMinutesBefore * 60000));
+      
+      if (now >= reminderTime && now <= new Date(taskDate.getTime() + 60000)) {
+        try {
+          new Notification("Task Reminder", {
+            body: `${task.title} ${task.reminderMinutesBefore > 0 ? `starts in ${task.reminderMinutesBefore} mins` : 'starts now'}!`
+          });
+          task.reminderTriggered = true;
+          this.saveTasks();
+        } catch (e) {
+          console.error("Notification error", e);
+        }
+      }
+    });
+  },
+
+  /* ========== TASK MODAL ========== */
+  initTaskModal() {
+    document.querySelectorAll('.duration-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.minutes;
+        document.querySelectorAll('.duration-preset').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        if (val === 'custom') {
+          document.getElementById('durationCustom').style.display = 'flex';
+        } else {
+          document.getElementById('durationCustom').style.display = 'none';
+          this.updateDurationDisplay(parseInt(val));
+        }
+      });
+    });
+    
+    ['durationHours', 'durationMinutes'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        const h = parseInt(document.getElementById('durationHours').value) || 0;
+        const m = parseInt(document.getElementById('durationMinutes').value) || 0;
+        this.updateDurationDisplay(h * 60 + m);
+      });
+    });
+    
+    document.getElementById('durationNatural').addEventListener('input', (e) => {
+      const parsed = this.parseDuration(e.target.value);
+      if (parsed !== null) {
+        this.updateDurationDisplay(parsed);
+      }
+    });
+    
+    ['taskStartTime', 'taskEndTime'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => this.checkDurationWarning());
+    });
+
+    // Reminder Dropdown Logic
+    const remSelect = document.getElementById('taskReminder');
+    remSelect.addEventListener('change', () => {
+      document.getElementById('reminderCustomGroup').style.display = remSelect.value === 'custom' ? 'block' : 'none';
+    });
+    
+    const catSelect = document.getElementById('taskCategory');
+    this.state.categories.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat.id;
+      opt.textContent = `${cat.icon} ${cat.label}`;
+      catSelect.appendChild(opt);
+    });
+    
+    document.getElementById('taskModal').addEventListener('click', (e) => {
+      if (e.target.id === 'taskModal') this.closeTaskModal();
+    });
+    document.getElementById('confirmModal').addEventListener('click', (e) => {
+      if (e.target.id === 'confirmModal') this.closeConfirm();
+    });
+  },
+
+  currentDuration: null,
+
+  updateDurationDisplay(minutes) {
+    this.currentDuration = minutes;
+    const display = document.getElementById('durationDisplay');
+    if (minutes > 0) {
+      display.textContent = `Duration: ${this.formatDurationLong(minutes)} (${minutes} minutes)`;
+      display.style.display = 'block';
+    } else {
+      display.style.display = 'none';
+    }
+    this.checkDurationWarning();
+  },
+
+  checkDurationWarning() {
+    const startTime = document.getElementById('taskStartTime').value;
+    const endTime = document.getElementById('taskEndTime').value;
+    
+    if (!this.currentDuration || !startTime || !endTime) {
+      document.getElementById('durationWarning').style.display = 'none';
+      return;
+    }
+    
+    const scheduled = this.calculateScheduledDuration(startTime, endTime);
+    if (scheduled !== null && this.currentDuration > scheduled) {
+      const warning = document.getElementById('durationWarning');
+      const diff = this.currentDuration - scheduled;
+      document.getElementById('durationWarningText').textContent = 
+        `Estimated duration is ${this.formatDuration(diff)} longer than the scheduled time.`;
+      warning.style.display = 'flex';
+    } else {
+      document.getElementById('durationWarning').style.display = 'none';
+    }
+  },
+
+  calculateScheduledDuration(startTime, endTime) {
+    if (!startTime || !endTime) return null;
+    const [sh, sm] = startTime.split(':').map(Number);
+    const [eh, em] = endTime.split(':').map(Number);
+    const startMin = sh * 60 + sm;
+    const endMin = eh * 60 + em;
+    if (endMin <= startMin) return null;
+    return endMin - startMin;
+  },
+
+  openTaskModal(taskId = null, presetDate = null) {
+    const modal = document.getElementById('taskModal');
+    const title = document.getElementById('taskModalTitle');
+    const form = document.getElementById('taskForm');
+    form.reset();
+    document.getElementById('taskId').value = '';
+    document.querySelectorAll('.duration-preset').forEach(b => b.classList.remove('active'));
+    document.getElementById('durationCustom').style.display = 'none';
+    document.getElementById('durationDisplay').style.display = 'none';
+    document.getElementById('durationWarning').style.display = 'none';
+    document.getElementById('durationNatural').value = '';
+    document.getElementById('reminderCustomGroup').style.display = 'none';
+    this.currentDuration = null;
+    
+    document.getElementById('taskPriority').value = this.state.settings.defaultPriority;
+    document.getElementById('taskCategory').value = this.state.settings.defaultCategory;
+    
+    let date = presetDate || this.state.selectedDate || this.todayStr();
+    if (!date.startsWith('2026')) {
+      date = '2026-01-01';
+    }
+    document.getElementById('taskDate').value = date;
+    
+    if (this.state.settings.defaultDuration > 0) {
+      this.updateDurationDisplay(this.state.settings.defaultDuration);
+    }
+    
+    if (taskId) {
+      const task = this.state.tasks.find(t => t.id === taskId);
+      if (task) {
+        title.textContent = 'Edit Task';
+        document.getElementById('taskId').value = task.id;
+        document.getElementById('taskTitle').value = task.title;
+        document.getElementById('taskDescription').value = task.description || '';
+        document.getElementById('taskDate').value = task.date;
+        document.getElementById('taskStartTime').value = task.startTime || '';
+        document.getElementById('taskEndTime').value = task.endTime || '';
+        document.getElementById('taskPriority').value = task.priority;
+        document.getElementById('taskCategory').value = task.category;
+        document.getElementById('taskStatus').value = task.status;
+        document.getElementById('taskRecurring').value = task.recurring || 'none';
+        document.getElementById('taskNotes').value = task.notes || '';
+        
+        // Load Reminder Data
+        const remSelect = document.getElementById('taskReminder');
+        if (task.reminderMinutesBefore !== null && task.reminderMinutesBefore !== undefined) {
+          const presets = ['0', '5', '10', '15', '30', '60'];
+          if (presets.includes(String(task.reminderMinutesBefore))) {
+            remSelect.value = String(task.reminderMinutesBefore);
+          } else {
+            remSelect.value = 'custom';
+            document.getElementById('taskReminderCustom').value = task.reminderMinutesBefore;
+            document.getElementById('reminderCustomGroup').style.display = 'block';
+          }
+        } else {
+          remSelect.value = 'null';
+        }
+        
+        if (task.estimatedDurationMinutes) {
+          this.updateDurationDisplay(task.estimatedDurationMinutes);
+        }
+      }
+    } else {
+      title.textContent = 'Add Task';
+    }
+    
+    modal.classList.add('active');
+    document.getElementById('taskTitle').focus();
+  },
+
+  closeTaskModal() {
+    document.getElementById('taskModal').classList.remove('active');
+  },
+
+  saveTask() {
+    const title = document.getElementById('taskTitle').value.trim();
+    const date = document.getElementById('taskDate').value;
+    
+    document.getElementById('titleError').textContent = '';
+    document.getElementById('dateError').textContent = '';
+    
+    if (!title) {
+      document.getElementById('titleError').textContent = 'Title is required';
+      return;
+    }
+    
+    if (!date) {
+      document.getElementById('dateError').textContent = 'Date is required';
+      return;
+    }
+    
+    if (!date.startsWith('2026')) {
+      document.getElementById('dateError').textContent = 'Date must be within 2026';
+      return;
+    }
+
+    // Process Reminder
+    let reminderVal = null;
+    const remSelectVal = document.getElementById('taskReminder').value;
+    const startTimeVal = document.getElementById('taskStartTime').value;
+    
+    if (remSelectVal !== 'null') {
+      if (!startTimeVal) {
+        this.showToast('Start time is required for reminders', 'warning');
+        return;
+      }
+      if (remSelectVal === 'custom') {
+        reminderVal = parseInt(document.getElementById('taskReminderCustom').value) || 0;
+      } else {
+        reminderVal = parseInt(remSelectVal);
+      }
+      
+      // Request notification permission if setting a reminder
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
+      }
+    }
+    
+    const taskData = {
+      title,
+      description: document.getElementById('taskDescription').value.trim(),
+      date,
+      startTime: startTimeVal || null,
+      endTime: document.getElementById('taskEndTime').value || null,
+      priority: document.getElementById('taskPriority').value,
+      category: document.getElementById('taskCategory').value,
+      status: document.getElementById('taskStatus').value,
+      recurring: document.getElementById('taskRecurring').value,
+      notes: document.getElementById('taskNotes').value.trim(),
+      estimatedDurationMinutes: this.currentDuration,
+      reminderMinutesBefore: reminderVal,
+      reminderTriggered: false // Reset trigger on save/edit
+    };
+    
+    const id = document.getElementById('taskId').value;
+    if (id) {
+      this.updateTask(id, taskData);
+      this.showToast('Task updated successfully', 'success');
+    } else {
+      this.addTask(taskData);
+      this.showToast('Task added successfully', 'success');
+    }
+    
+    this.closeTaskModal();
+  },
+
+  /* ========== CALENDAR ========== */
+  initCalendar() {
+    document.getElementById('prevMonth').addEventListener('click', () => {
+      this.state.selectedMonth = Math.max(0, this.state.selectedMonth - 1);
+      this.saveSelectedMonth();
+      this.renderCalendar();
+    });
+    
+    document.getElementById('nextMonth').addEventListener('click', () => {
+      this.state.selectedMonth = Math.min(11, this.state.selectedMonth + 1);
+      this.saveSelectedMonth();
+      this.renderCalendar();
+    });
+  },
+
+  initMonthPills() {
+    const pills = document.getElementById('monthPills');
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    pills.innerHTML = '';
+    months.forEach((m, i) => {
+      const pill = document.createElement('button');
+      pill.className = 'month-pill';
+      pill.textContent = m;
+      if (i === this.state.selectedMonth) pill.classList.add('active');
+      pill.addEventListener('click', () => {
+        this.state.selectedMonth = i;
+        this.saveSelectedMonth();
+        this.renderCalendar();
+      });
+      pills.appendChild(pill);
+    });
+  },
+
+  renderCalendar() {
+    const year = 2026;
+    const month = this.state.selectedMonth;
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    
+    document.getElementById('currentMonthLabel').textContent = `${monthNames[month]} 2026`;
+    
+    document.querySelectorAll('.month-pill').forEach((pill, i) => {
+      pill.classList.toggle('active', i === month);
+    });
+    
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+    
+    const dayNames = this.state.settings.startDay === 'monday' 
+      ? ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
+      : ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    
+    dayNames.forEach(d => {
+      const header = document.createElement('div');
+      header.className = 'calendar-day-header';
+      header.textContent = d;
+      grid.appendChild(header);
+    });
+    
+    const firstDay = this.getFirstDayOfMonth(year, month);
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'calendar-day empty';
+      grid.appendChild(empty);
+    }
+    
+    const daysInMonth = this.getDaysInMonth(year, month);
+    const today = this.todayStr();
+    
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `2026-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const dayCell = document.createElement('div');
+      dayCell.className = 'calendar-day';
+      
+      if (dateStr === today) dayCell.classList.add('today');
+      if (dateStr === this.state.selectedDate) dayCell.classList.add('selected');
+      
+      const dayTasks = this.getTasksForDate(dateStr);
+      const hasOverdue = dayTasks.some(t => this.isOverdue(t) && dateStr < today);
+      if (hasOverdue) dayCell.classList.add('has-overdue');
+      
+      const completed = dayTasks.filter(t => t.completed).length;
+      const remaining = dayTasks.length - completed;
+      const overdueCount = dayTasks.filter(t => this.isOverdue(t)).length;
+      
+      let html = `<div class="day-number"><span class="day-number-text">${day}</span>`;
+      html += `<button class="day-add-btn" data-date="${dateStr}" aria-label="Add task"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>`;
+      
+      if (dayTasks.length > 0) {
+        const completionRate = dayTasks.length > 0 ? (completed / dayTasks.length) * 100 : 0;
+        const workload = this.calculateWorkload(dayTasks);
+        
+        html += `<div class="day-tasks">`;
+        html += `<div class="day-task-count">${dayTasks.length} task${dayTasks.length !== 1 ? 's' : ''}</div>`;
+        
+        if (completed > 0) {
+          html += `<div class="day-badges"><span class="day-badge completed">✓${completed}</span>`;
+          if (remaining > 0) html += `<span class="day-badge remaining">${remaining}</span>`;
+          if (overdueCount > 0) html += `<span class="day-badge overdue">!${overdueCount}</span>`;
+          html += `</div>`;
+        } else if (remaining > 0) {
+          html += `<div class="day-badges"><span class="day-badge remaining">${remaining}</span>`;
+          if (overdueCount > 0) html += `<span class="day-badge overdue">!${overdueCount}</span>`;
+          html += `</div>`;
+        }
+        
+        if (workload > 0) {
+          html += `<div class="day-badges"><span class="day-badge workload">⏱${this.formatDuration(workload)}</span></div>`;
+        }
+        
+        html += `<div class="day-progress-bar"><div class="day-progress-fill" style="width: ${completionRate}%"></div></div>`;
+        html += `</div>`;
+      }
+      
+      dayCell.innerHTML = html;
+      
+      const addBtn = dayCell.querySelector('.day-add-btn');
+      if (addBtn) {
+        addBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.openTaskModal(null, e.currentTarget.dataset.date);
+        });
+      }
+      
+      dayCell.addEventListener('click', () => this.selectDate(dateStr));
+      grid.appendChild(dayCell);
+    }
+    
+    if (this.state.selectedDate) {
+      this.renderDateDetail(this.state.selectedDate);
+    }
+  },
+
+  selectDate(dateStr) {
+    this.state.selectedDate = dateStr;
+    this.saveSelectedDate();
+    
+    const month = parseInt(dateStr.split('-')[1]) - 1;
+    if (month !== this.state.selectedMonth) {
+      this.state.selectedMonth = month;
+      this.saveSelectedMonth();
+    }
+    
+    this.renderCalendar();
+    this.renderDateDetail(dateStr);
+  },
+
+  renderDateDetail(dateStr) {
+    const panel = document.getElementById('dateDetailPanel');
+    const tasks = this.sortTasksByTime(this.getTasksForDate(dateStr));
+    
+    if (tasks.length === 0 && dateStr !== this.todayStr()) {
+      panel.style.display = 'none';
+      return;
+    }
+    
+    panel.style.display = 'block';
+    
+    const date = new Date(dateStr + 'T00:00:00');
+    document.getElementById('dateDetailTitle').textContent = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    
+    const completed = tasks.filter(t => t.completed).length;
+    const remaining = tasks.length - completed;
+    const workload = this.calculateWorkload(tasks);
+    const completedWorkload = this.calculateCompletedWorkload(tasks);
+    
+    document.getElementById('dateDetailStats').textContent = 
+      `${tasks.length} tasks • ${completed} completed • ${remaining} remaining • Workload: ${this.formatDuration(workload)}`;
+    
+    const list = document.getElementById('dateDetailTasks');
+    list.innerHTML = '';
+    
+    if (tasks.length === 0) {
+      list.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><h3>No tasks yet</h3><p>Click Add Task to create one</p></div>`;
+    } else {
+      tasks.forEach(task => list.appendChild(this.createTaskCard(task)));
+    }
+  },
+
+  /* ========== TASK QUERIES & SORTING ========== */
+  getTasksForDate(dateStr) {
+    return this.state.tasks.filter(t => t.date === dateStr);
+  },
+
+  // Active tasks (not started / in progress) always rank above done tasks
+  // (completed / cancelled), regardless of whatever sort field is applied on top.
+  statusGroupRank(status) {
+    return (status === 'completed' || status === 'cancelled') ? 1 : 0;
+  },
+
+  sortTasksByTime(tasks) {
+    return [...tasks].sort((a, b) => {
+      const groupA = this.statusGroupRank(a.status);
+      const groupB = this.statusGroupRank(b.status);
+      if (groupA !== groupB) return groupA - groupB;
+      const timeA = a.startTime ? parseInt(a.startTime.replace(':', '')) : 9999;
+      const timeB = b.startTime ? parseInt(b.startTime.replace(':', '')) : 9999;
+      return timeA - timeB;
+    });
+  },
+
+  getAllTasks() {
+    return this.state.tasks;
+  },
+
+  getTodayTasks() {
+    return this.sortTasksByTime(this.getTasksForDate(this.todayStr()));
+  },
+
+  getUpcomingTasks(limit = 5) {
+    const today = this.todayStr();
+    return this.state.tasks
+      .filter(t => t.date >= today && !t.completed)
+      .sort((a, b) => {
+        const groupA = this.statusGroupRank(a.status);
+        const groupB = this.statusGroupRank(b.status);
+        if (groupA !== groupB) return groupA - groupB;
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        if (a.startTime && b.startTime) return a.startTime.localeCompare(b.startTime);
+        if (a.startTime) return -1;
+        if (b.startTime) return 1;
+        return 0;
+      })
+      .slice(0, limit);
+  },
+
+  calculateWorkload(tasks) {
+    return tasks.reduce((sum, t) => sum + (t.estimatedDurationMinutes || 0), 0);
+  },
+
+  calculateCompletedWorkload(tasks) {
+    return tasks.filter(t => t.completed).reduce((sum, t) => sum + (t.estimatedDurationMinutes || 0), 0);
+  },
+
+  calculateRemainingWorkload(tasks) {
+    return tasks.filter(t => !t.completed).reduce((sum, t) => sum + (t.estimatedDurationMinutes || 0), 0);
+  },
+
+  /* ========== TASK CARD RENDERING ========== */
+  createTaskCard(task) {
+    const card = document.createElement('div');
+    card.className = 'task-card';
+    
+    const priorityColors = { low: 'var(--priority-low)', medium: 'var(--priority-medium)', high: 'var(--priority-high)', urgent: 'var(--priority-urgent)' };
+    card.style.setProperty('--priority-color', priorityColors[task.priority]);
+    
+    if (task.completed) card.classList.add('completed');
+    if (task.status === 'cancelled') card.classList.add('cancelled');
+    if (this.isOverdue(task)) card.classList.add('overdue');
+    
+    const category = this.state.categories.find(c => c.id === task.category);
+    const priorityLabels = { low: 'Low', medium: 'Medium', high: 'High', urgent: 'Urgent' };
+    const statusLabels = { 'not-started': 'Not Started', 'in-progress': 'In Progress', 'completed': 'Completed', 'cancelled': 'Cancelled' };
+    const statusIcons = { 'not-started': '⚪', 'in-progress': '🔵', 'completed': '✅', 'cancelled': '🚫' };
+    
+    let html = `<div class="task-card-top">`;
+    html += `<div class="task-status-mark status-mark-${task.status}" data-action="status" data-id="${task.id}" title="Status: ${statusLabels[task.status]} (click to change)">${statusIcons[task.status] || ''}</div>`;
+    html += `<div class="task-checkbox ${task.completed ? 'checked' : ''}" data-task-id="${task.id}" role="checkbox" aria-checked="${task.completed}" tabindex="0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>`;
+    html += `<div class="task-content">`;
+    html += `<div class="task-title">${this.escapeHtml(task.title)}</div>`;
+    
+    html += `<div class="task-meta">`;
+    html += `<span class="task-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>${this.formatDate(task.date)}</span>`;
+    if (task.startTime) {
+      html += `<span class="task-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${this.formatTime(task.startTime)}${task.endTime ? ' – ' + this.formatTime(task.endTime) : ''}</span>`;
+    }
+    if (task.estimatedDurationMinutes) {
+      html += `<span class="task-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>Est: ${this.formatDuration(task.estimatedDurationMinutes)}</span>`;
+    }
+    if (task.actualDurationMinutes) {
+      html += `<span class="task-meta-item">Actual: ${this.formatDuration(task.actualDurationMinutes)}</span>`;
+    }
+    if (task.reminderMinutesBefore !== null && task.reminderMinutesBefore !== undefined) {
+      const remText = task.reminderMinutesBefore === 0 ? 'At start' : `${task.reminderMinutesBefore}m before`;
+      html += `<span class="task-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${remText}</span>`;
+    }
+    html += `</div>`;
+    
+    if (task.description) {
+      html += `<div class="task-description">${this.escapeHtml(task.description)}</div>`;
+    }
+    
+    html += `<div class="task-badges">`;
+    html += `<span class="badge badge-${task.priority}">${priorityLabels[task.priority]}</span>`;
+    if (category) html += `<span class="badge badge-category">${category.icon} ${category.label}</span>`;
+    let statusClass = task.status;
+    if (this.isOverdue(task)) statusClass = 'overdue';
+    html += `<span class="badge badge-${statusClass}">${statusIcons[task.status] || ''} ${statusLabels[task.status]}${this.isOverdue(task) ? ' / Overdue' : ''}</span>`;
+    if (task.estimatedDurationMinutes) {
+      html += `<span class="badge badge-duration">⏱ ${this.formatDuration(task.estimatedDurationMinutes)}</span>`;
+    }
+    if (task.recurring && task.recurring !== 'none') {
+      html += `<span class="badge badge-category">🔁 ${task.recurring}</span>`;
+    }
+    html += `</div>`;
+    
+    html += `<div class="task-actions">`;
+    html += `<button class="task-btn" data-action="toggle" data-id="${task.id}">${task.completed ? 'Undo' : 'Complete'}</button>`;
+    html += `<button class="task-btn" data-action="status" data-id="${task.id}">Status</button>`;
+    html += `<button class="task-btn" data-action="priority" data-id="${task.id}">Priority</button>`;
+    html += `<button class="task-btn" data-action="edit" data-id="${task.id}">Edit</button>`;
+    html += `<button class="task-btn danger" data-action="delete" data-id="${task.id}">Delete</button>`;
+    html += `</div>`;
+    
+    html += `</div></div>`;
+    
+    card.innerHTML = html;
+
+    const statusMark = card.querySelector('.task-status-mark');
+    if (statusMark) {
+      statusMark.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.cycleStatus(task.id);
+      });
+      statusMark.setAttribute('role', 'button');
+      statusMark.setAttribute('tabindex', '0');
+      statusMark.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          this.cycleStatus(task.id);
+        }
+      });
+    }
+
+    const checkbox = card.querySelector('.task-checkbox');
+    if (checkbox) {
+      checkbox.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleComplete(task.id);
+      });
+      checkbox.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          this.toggleComplete(task.id);
+        }
+      });
+    }
+
+    card.querySelectorAll('.task-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        if (action === 'toggle') this.toggleComplete(id);
+        else if (action === 'status') this.cycleStatus(id);
+        else if (action === 'priority') this.cyclePriority(id);
+        else if (action === 'edit') this.openTaskModal(id);
+        else if (action === 'delete') this.confirmDelete(id);
+      });
+    });
+    
+    return card;
+  },
+
+  escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text || '';
+    return div.innerHTML;
+  },
+
+  cycleStatus(id) {
+    const task = this.state.tasks.find(t => t.id === id);
+    if (!task) return;
+    const statuses = ['not-started', 'in-progress', 'completed', 'cancelled'];
+    const idx = statuses.indexOf(task.status);
+    const next = statuses[(idx + 1) % statuses.length];
+    this.updateTask(id, { status: next });
+    this.showToast(`Status changed to ${next.replace('-', ' ')}`, 'info');
+  },
+
+  cyclePriority(id) {
+    const task = this.state.tasks.find(t => t.id === id);
+    if (!task) return;
+    const priorities = ['low', 'medium', 'high', 'urgent'];
+    const idx = priorities.indexOf(task.priority);
+    const next = priorities[(idx + 1) % priorities.length];
+    this.updateTask(id, { priority: next });
+    this.showToast(`Priority changed to ${next}`, 'info');
+  },
+
+  confirmDelete(id) {
+    if (this.state.settings.confirmDelete) {
+      this.showConfirm('Delete Task', 'Are you sure you want to delete this task?', () => {
+        this.deleteTask(id);
+      });
+    } else {
+      this.deleteTask(id);
+    }
+  },
+
+  /* ========== CONFIRM MODAL ========== */
+  showConfirm(title, message, callback) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    this.state.confirmCallback = callback;
+    document.getElementById('confirmModal').classList.add('active');
+  },
+
+  closeConfirm() {
+    document.getElementById('confirmModal').classList.remove('active');
+    this.state.confirmCallback = null;
+  },
+
+  /* ========== DASHBOARD RENDERING ========== */
+  renderDashboard() {
+    const todayTasks = this.getTodayTasks();
+    const completed = todayTasks.filter(t => t.completed).length;
+    const remaining = todayTasks.length - completed;
+    const overdue = this.state.tasks.filter(t => this.isOverdue(t)).length;
+    const highPriority = todayTasks.filter(t => t.priority === 'high' || t.priority === 'urgent').length;
+    const completionRate = todayTasks.length > 0 ? Math.round((completed / todayTasks.length) * 100) : 0;
+    
+    document.getElementById('statTodayTasks').textContent = todayTasks.length;
+    document.getElementById('statCompleted').textContent = completed;
+    document.getElementById('statRemaining').textContent = remaining;
+    document.getElementById('statCompletionRate').textContent = completionRate + '%';
+    document.getElementById('statOverdue').textContent = overdue;
+    document.getElementById('statHighPriority').textContent = highPriority;
+    
+    this.setCircularProgress('todayCircularProgress', completionRate);
+    document.getElementById('todayProgressPercent').textContent = completionRate + '%';
+    document.getElementById('todayProgressDetail').textContent = `${completed} of ${todayTasks.length} tasks completed`;
+    
+    const totalWorkload = this.calculateWorkload(todayTasks);
+    const completedWorkload = this.calculateCompletedWorkload(todayTasks);
+    const timeCompletionRate = totalWorkload > 0 ? Math.round((completedWorkload / totalWorkload) * 100) : 0;
+    if (totalWorkload > 0) {
+      document.getElementById('todayTimeProgress').textContent = 
+        `${this.formatDuration(completedWorkload)} / ${this.formatDuration(totalWorkload)} estimated time completed`;
+    } else {
+      document.getElementById('todayTimeProgress').textContent = '';
+    }
+    
+    const score = this.calculateProductivityScore();
+    this.setCircularProgress('scoreGauge', score);
+    document.getElementById('scoreNumber').textContent = score;
+    document.getElementById('scoreLevel').textContent = this.getScoreLevel(score);
+    
+    const streak = this.calculateStreak();
+    const longestStreak = this.calculateLongestStreak();
+    document.getElementById('streakBadge').textContent = `🔥 ${streak} Day Streak`;
+    document.getElementById('longestStreak').textContent = `${longestStreak} Days`;
+    
+    document.getElementById('todayWorkload').textContent = this.formatDuration(totalWorkload);
+    const workloadPct = totalWorkload > 0 ? (completedWorkload / totalWorkload) * 100 : 0;
+    document.getElementById('workloadProgress').style.width = workloadPct + '%';
+    document.getElementById('workloadCompleted').textContent = `${this.formatDuration(completedWorkload)} completed`;
+    document.getElementById('workloadRemaining').textContent = `${this.formatDuration(totalWorkload - completedWorkload)} remaining`;
+    
+    const upcoming = this.getUpcomingTasks(5);
+    const list = document.getElementById('upcomingTasksList');
+    list.innerHTML = '';
+    if (upcoming.length === 0) {
+      list.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><h3>No upcoming tasks</h3><p>Your schedule is clear!</p></div>`;
+    } else {
+      upcoming.forEach(task => list.appendChild(this.createTaskCard(task)));
+    }
+  },
+
+  setCircularProgress(elementId, percentage) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    const ring = element.querySelector('.progress-ring');
+    if (!ring) return;
+    const radius = parseFloat(ring.getAttribute('r'));
+    const circumference = 2 * Math.PI * radius;
+    const offset = circumference - (percentage / 100) * circumference;
+    ring.style.strokeDasharray = circumference;
+    ring.style.strokeDashoffset = offset;
+  },
+
+  /* ========== PRODUCTIVITY SCORE ========== */
+  calculateProductivityScore() {
+    const todayTasks = this.getTodayTasks();
+    if (todayTasks.length === 0) return 0;
+    
+    const completed = todayTasks.filter(t => t.completed).length;
+    const taskCompletionRate = completed / todayTasks.length;
+    
+    const highPriorityTasks = todayTasks.filter(t => t.priority === 'high' || t.priority === 'urgent');
+    const highPriorityCompleted = highPriorityTasks.filter(t => t.completed).length;
+    const priorityRate = highPriorityTasks.length > 0 ? highPriorityCompleted / highPriorityTasks.length : taskCompletionRate;
+    
+    const streak = this.calculateStreak();
+    const consistencyRate = Math.min(streak / 7, 1); 
+    
+    const totalWorkload = this.calculateWorkload(todayTasks);
+    const completedWorkload = this.calculateCompletedWorkload(todayTasks);
+    const timeRate = totalWorkload > 0 ? completedWorkload / totalWorkload : taskCompletionRate;
+    
+    const score = Math.round(
+      (taskCompletionRate * 60) +
+      (priorityRate * 15) +
+      (consistencyRate * 15) +
+      (timeRate * 10)
+    );
+    
+    return Math.max(0, Math.min(100, score));
+  },
+
+  getScoreLevel(score) {
+    if (score >= 95) return 'Outstanding';
+    if (score >= 80) return 'Excellent';
+    if (score >= 60) return 'Good';
+    if (score >= 40) return 'Getting Started';
+    return 'Needs Attention';
+  },
+
+  /* ========== STREAK CALCULATION ========== */
+  calculateStreak() {
+    let streak = 0;
+    const today = new Date();
+    
+    for (let i = 0; i < 365; i++) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      const dateStr = this.dateToStr(d);
+      const tasks = this.getTasksForDate(dateStr);
+      const hasCompleted = tasks.some(t => t.completed);
+      
+      if (hasCompleted) {
+        streak++;
+      } else if (i > 0) { 
+        break;
+      }
+    }
+    
+    return streak;
+  },
+
+  calculateLongestStreak() {
+    const allDates = [...new Set(this.state.tasks.filter(t => t.completed).map(t => t.date))].sort();
+    if (allDates.length === 0) return 0;
+    
+    let longest = 1;
+    let current = 1;
+    
+    for (let i = 1; i < allDates.length; i++) {
+      const prev = new Date(allDates[i - 1] + 'T00:00:00');
+      const curr = new Date(allDates[i] + 'T00:00:00');
+      const diff = (curr - prev) / (1000 * 60 * 60 * 24);
+      
+      if (diff === 1) {
+        current++;
+        longest = Math.max(longest, current);
+      } else {
+        current = 1;
+      }
+    }
+    
+    return longest;
+  },
+
+  /* ========== TODAY VIEW ========== */
+  renderToday() {
+    const today = this.todayStr();
+    const date = new Date(today + 'T00:00:00');
+    document.getElementById('todayViewDate').textContent = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    
+    const tasks = this.getTodayTasks();
+    const completed = tasks.filter(t => t.completed).length;
+    const taskPct = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+    
+    this.setCircularProgress('todayTaskCircular', taskPct);
+    document.getElementById('todayTaskPercent').textContent = taskPct + '%';
+    document.getElementById('todayTaskDetail').textContent = `${completed} / ${tasks.length} tasks`;
+    
+    const totalWorkload = this.calculateWorkload(tasks);
+    const completedWorkload = this.calculateCompletedWorkload(tasks);
+    const timePct = totalWorkload > 0 ? Math.round((completedWorkload / totalWorkload) * 100) : 0;
+    
+    this.setCircularProgress('todayTimeCircular', timePct);
+    document.getElementById('todayTimePercent').textContent = timePct + '%';
+    document.getElementById('todayTimeDetail').textContent = `${this.formatDuration(completedWorkload)} / ${this.formatDuration(totalWorkload)}`;
+    
+    const score = this.calculateProductivityScore();
+    this.setCircularProgress('todayScoreCircular', score);
+    document.getElementById('todayScoreNumber').textContent = score;
+    document.getElementById('todayScoreLevel').textContent = this.getScoreLevel(score);
+    
+    const list = document.getElementById('todayTasksList');
+    list.innerHTML = '';
+    
+    const morning = tasks.filter(t => {
+      if (!t.startTime) return false;
+      const h = parseInt(t.startTime.split(':')[0]);
+      return h < 12;
+    });
+    const afternoon = tasks.filter(t => {
+      if (!t.startTime) return false;
+      const h = parseInt(t.startTime.split(':')[0]);
+      return h >= 12 && h < 18;
+    });
+    const evening = tasks.filter(t => {
+      if (!t.startTime) return false;
+      const h = parseInt(t.startTime.split(':')[0]);
+      return h >= 18;
+    });
+    const noTime = tasks.filter(t => !t.startTime);
+    
+    const sortTasksByTimeOnly = (a, b) => {
+      const groupA = this.statusGroupRank(a.status);
+      const groupB = this.statusGroupRank(b.status);
+      if (groupA !== groupB) return groupA - groupB;
+      if (a.startTime && b.startTime) return a.startTime.localeCompare(b.startTime);
+      if (a.startTime) return -1;
+      if (b.startTime) return 1;
+      return 0;
+    };
+    
+    morning.sort(sortTasksByTimeOnly);
+    afternoon.sort(sortTasksByTimeOnly);
+    evening.sort(sortTasksByTimeOnly);
+    noTime.sort(sortTasksByTimeOnly);
+    
+    const addGroup = (title, taskList) => {
+      if (taskList.length === 0) return;
+      const group = document.createElement('div');
+      group.innerHTML = `<div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 12px 0 8px;">${title}</div>`;
+      taskList.forEach(task => {
+        const card = this.createTaskCard(task);
+        group.appendChild(card);
+      });
+      list.appendChild(group);
+    };
+    
+    addGroup('🌅 Morning', morning);
+    addGroup('☀️ Afternoon', afternoon);
+    addGroup('🌙 Evening', evening);
+    addGroup('📌 No Specific Time', noTime);
+    
+    if (tasks.length === 0) {
+      list.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><h3>No tasks for today</h3><p>Click + Task to add your first task</p></div>`;
+    }
+    
+    this.renderTimeline(tasks);
+    this.renderAccomplishments(tasks);
+    
+    const reflection = this.state.reflections.daily[today];
+    if (reflection) {
+      document.getElementById('reflection-accomplishment').value = reflection.accomplishment || '';
+      document.getElementById('reflection-wentWell').value = reflection.wentWell || '';
+      document.getElementById('reflection-improvement').value = reflection.improvement || '';
+      document.getElementById('reflection-tomorrow').value = reflection.tomorrowPriority || '';
+    }
+  },
+
+  renderTimeline(tasks) {
+    const container = document.getElementById('timelineContainer');
+    const timedTasks = this.sortTasksByTime(tasks.filter(t => t.startTime));
+    
+    if (timedTasks.length === 0) {
+      container.innerHTML = `<div class="empty-state"><p>No scheduled tasks today</p></div>`;
+      return;
+    }
+    
+    let html = '<div class="timeline">';
+    timedTasks.forEach(task => {
+      html += `<div class="timeline-item">`;
+      html += `<div class="timeline-time">${this.formatTime(task.startTime)}</div>`;
+      html += `<div class="timeline-content"><strong>${this.escapeHtml(task.title)}</strong>`;
+      if (task.estimatedDurationMinutes) {
+        html += `<br><span style="font-size: 11px; color: var(--text-muted);">Est: ${this.formatDuration(task.estimatedDurationMinutes)}</span>`;
+      }
+      html += `</div></div>`;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+  },
+
+  renderAccomplishments(tasks) {
+    const container = document.getElementById('accomplishmentsList');
+    const completed = tasks.filter(t => t.completed);
+    
+    if (completed.length === 0) {
+      container.innerHTML = `<div class="empty-state"><p>Nothing completed yet.</p></div>`;
+      return;
+    }
+    
+    let html = `<div style="margin-bottom: 12px; font-weight: 600; color: var(--green);">You completed ${completed.length} task${completed.length !== 1 ? 's' : ''} today!</div>`;
+    
+    const totalWorkload = this.calculateCompletedWorkload(tasks);
+    if (totalWorkload > 0) {
+      html += `<div style="margin-bottom: 12px; color: var(--purple);">You completed ${this.formatDuration(totalWorkload)} of estimated work.</div>`;
+    }
+    
+    html += '<ul style="list-style: none; padding: 0;">';
+    completed.forEach(task => {
+      html += `<li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+        <span style="color: var(--green);">✓</span>
+        <span>${this.escapeHtml(task.title)}</span>
+      </li>`;
+    });
+    html += '</ul>';
+    
+    container.innerHTML = html;
+  },
+
+  saveDailyReflection() {
+    const today = this.todayStr();
+    this.state.reflections.daily[today] = {
+      accomplishment: document.getElementById('reflection-accomplishment').value,
+      wentWell: document.getElementById('reflection-wentWell').value,
+      improvement: document.getElementById('reflection-improvement').value,
+      tomorrowPriority: document.getElementById('reflection-tomorrow').value
+    };
+    this.saveReflections();
+    this.showToast('Reflection saved', 'success');
+  },
+
+  /* ========== TASKS VIEW ========== */
+  initSearch() {
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      this.state.searchQuery = e.target.value.toLowerCase();
+      this.renderTasks();
+    });
+  },
+
+  initFilters() {
+    document.querySelectorAll('.filter-pill[data-filter]').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill[data-filter]').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        this.state.filters.quick = pill.dataset.filter;
+        this.renderTasks();
+      });
+    });
+    
+    document.getElementById('filterPriority').addEventListener('change', (e) => {
+      this.state.filters.priority = e.target.value;
+      this.renderTasks();
+    });
+
+    const filterCatSelect = document.getElementById('filterCategory');
+    this.state.categories.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat.id;
+      opt.textContent = `${cat.icon} ${cat.label}`;
+      filterCatSelect.appendChild(opt);
+    });
+    filterCatSelect.addEventListener('change', (e) => {
+      this.state.filters.category = e.target.value;
+      this.renderTasks();
+    });
+    
+    document.getElementById('filterStatus').addEventListener('change', (e) => {
+      this.state.filters.status = e.target.value;
+      this.renderTasks();
+    });
+  },
+
+  initSort() {
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      this.state.sort = e.target.value;
+      this.renderTasks();
+    });
+  },
+
+  clearFilters() {
+    this.state.searchQuery = '';
+    this.state.filters = { quick: 'all', priority: '', category: '', status: '' };
+    document.getElementById('searchInput').value = '';
+    document.getElementById('filterPriority').value = '';
+    document.getElementById('filterCategory').value = '';
+    document.getElementById('filterStatus').value = '';
+    document.querySelectorAll('.filter-pill[data-filter]').forEach(p => p.classList.remove('active'));
+    document.querySelector('.filter-pill[data-filter="all"]').classList.add('active');
+    this.renderTasks();
+    this.showToast('Filters cleared', 'info');
+  },
+
+  renderTasks() {
+    let tasks = [...this.state.tasks];
+    
+    if (this.state.searchQuery) {
+      const q = this.state.searchQuery;
+      tasks = tasks.filter(t => 
+        t.title.toLowerCase().includes(q) ||
+        (t.description && t.description.toLowerCase().includes(q)) ||
+        (t.notes && t.notes.toLowerCase().includes(q)) ||
+        t.category.toLowerCase().includes(q) ||
+        t.priority.toLowerCase().includes(q) ||
+        t.status.toLowerCase().includes(q) ||
+        t.date.includes(q)
+      );
+    }
+    
+    const today = this.todayStr();
+    switch(this.state.filters.quick) {
+      case 'today': tasks = tasks.filter(t => t.date === today); break;
+      case 'upcoming': tasks = tasks.filter(t => t.date >= today && !t.completed); break;
+      case 'completed': tasks = tasks.filter(t => t.completed); break;
+      case 'incomplete': tasks = tasks.filter(t => !t.completed); break;
+      case 'overdue': tasks = tasks.filter(t => this.isOverdue(t)); break;
+      case 'high': tasks = tasks.filter(t => t.priority === 'high' || t.priority === 'urgent'); break;
+    }
+    
+    if (this.state.filters.priority) {
+      tasks = tasks.filter(t => t.priority === this.state.filters.priority);
+    }
+
+    if (this.state.filters.category) {
+      tasks = tasks.filter(t => t.category === this.state.filters.category);
+    }
+    
+    if (this.state.filters.status) {
+      tasks = tasks.filter(t => t.status === this.state.filters.status);
+    }
+    
+    const priorityOrder = { urgent: 0, high: 1, medium: 2, low: 3 };
+    const statusOrder = { 'in-progress': 0, 'not-started': 1, 'completed': 2, 'cancelled': 3 };
+    
+    tasks.sort((a, b) => {
+      // Active tasks (not started / in progress) always float to the top;
+      // cancelled / completed tasks always sink to the bottom, no matter
+      // which sort field is selected below.
+      const groupA = this.statusGroupRank(a.status);
+      const groupB = this.statusGroupRank(b.status);
+      if (groupA !== groupB) return groupA - groupB;
+
+      let result = 0;
+      switch(this.state.sort) {
+        case 'date-asc': 
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.startTime || "99:99").localeCompare(b.startTime || "99:99");
+        case 'date-desc': 
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return (b.startTime || "00:00").localeCompare(a.startTime || "00:00");
+        case 'priority-desc': result = priorityOrder[a.priority] - priorityOrder[b.priority]; break;
+        case 'priority-asc': result = priorityOrder[b.priority] - priorityOrder[a.priority]; break;
+        case 'status-asc': result = statusOrder[a.status] - statusOrder[b.status]; break;
+        case 'duration-desc': result = (b.estimatedDurationMinutes || 0) - (a.estimatedDurationMinutes || 0); break;
+        case 'duration-asc': result = (a.estimatedDurationMinutes || 0) - (b.estimatedDurationMinutes || 0); break;
+        case 'created-desc': result = b.createdAt.localeCompare(a.createdAt); break;
+        default: result = a.date.localeCompare(b.date);
+      }
+      return result;
+    });
+    
+    const list = document.getElementById('allTasksList');
+    list.innerHTML = '';
+    
+    if (tasks.length === 0) {
+      list.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><h3>No tasks found</h3><p>Try adjusting your search or filters</p></div>`;
+    } else {
+      tasks.forEach(task => list.appendChild(this.createTaskCard(task)));
+    }
+  },
+
+  /* ========== WEEK VIEW ========== */
+  renderWeek() {
+    const grid = document.getElementById('weekGrid');
+    grid.innerHTML = '';
+    
+    const today = new Date();
+    const todayDate = this.todayStr();
+    const currentDay = today.getDay();
+    const mondayOffset = currentDay === 0 ? -6 : 1 - currentDay;
+    const monday = new Date(today);
+    monday.setDate(monday.getDate() + mondayOffset);
+    
+    const dayNames = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    let weekTasks = [];
+    
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday);
+      d.setDate(d.getDate() + i);
+      const dateStr = this.dateToStr(d);
+      const tasks = this.getTasksForDate(dateStr);
+      const completed = tasks.filter(t => t.completed).length;
+      const remaining = tasks.length - completed;
+      const pct = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+      const workload = this.calculateWorkload(tasks);
+      weekTasks.push({ dateStr, tasks, completed, remaining, pct, workload, dayName: dayNames[i] });
+      
+      const card = document.createElement('div');
+      card.className = 'stat-card';
+      card.style.cursor = 'pointer';
+      if (dateStr === todayDate) card.style.borderColor = 'var(--green)';
+      
+      card.innerHTML = `
+        <div style="font-size: 12px; font-weight: 600; color: var(--text-muted);">${dayNames[i]}</div>
+        <div style="font-size: 20px; font-weight: 700; margin: 4px 0;">${d.getDate()}</div>
+        <div style="font-size: 12px; color: var(--text-secondary);">${tasks.length} Tasks</div>
+        <div style="font-size: 11px; color: var(--green);">${completed} Done</div>
+        <div style="margin: 8px 0;">
+          <div class="progress-bar"><div class="progress-fill green" style="width: ${pct}%"></div></div>
+        </div>
+        <div style="font-size: 11px; font-weight: 600; color: var(--text-primary);">${pct}%</div>
+        ${workload > 0 ? `<div style="font-size: 10px; color: var(--purple); margin-top: 4px;">⏱ ${this.formatDuration(workload)}</div>` : ''}
+      `;
+      
+      card.addEventListener('click', () => {
+        this.selectDate(dateStr);
+        this.switchView('calendar');
+      });
+      
+      grid.appendChild(card);
+    }
+    
+    this.renderWeekChart(weekTasks);
+    
+    const totalTasks = weekTasks.reduce((s, d) => s + d.tasks.length, 0);
+    const totalCompleted = weekTasks.reduce((s, d) => s + d.completed, 0);
+    const totalWorkload = weekTasks.reduce((s, d) => s + d.workload, 0);
+    const completedWorkload = weekTasks.reduce((s, d) => s + this.calculateCompletedWorkload(d.tasks), 0);
+    const completionRate = totalTasks > 0 ? Math.round((totalCompleted / totalTasks) * 100) : 0;
+    
+    const mostProductiveDay = weekTasks.reduce((max, d) => d.completed > max.completed ? d : max, weekTasks[0]);
+    
+    const review = document.getElementById('weekReviewStats');
+    review.innerHTML = `
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="flex-between"><span style="color: var(--text-muted);">Tasks Planned</span><strong>${totalTasks}</strong></div>
+        <div class="flex-between"><span style="color: var(--text-muted);">Tasks Completed</span><strong>${totalCompleted}</strong></div>
+        <div class="flex-between"><span style="color: var(--text-muted);">Completion Rate</span><strong>${completionRate}%</strong></div>
+        <div class="flex-between"><span style="color: var(--text-muted);">Most Productive Day</span><strong>${mostProductiveDay ? mostProductiveDay.dayName : '—'}</strong></div>
+        <div class="flex-between"><span style="color: var(--text-muted);">Total Workload</span><strong>${this.formatDuration(totalWorkload)}</strong></div>
+        <div class="flex-between"><span style="color: var(--text-muted);">Completed Workload</span><strong>${this.formatDuration(completedWorkload)}</strong></div>
+      </div>
+    `;
+    
+    const weekStart = this.dateToStr(monday);
+    const reflection = this.state.reflections.weekly[weekStart];
+    if (reflection) {
+      document.getElementById('weeklyReflection').value = reflection.reflection || '';
+    }
+  },
+
+  renderWeekChart(weekTasks) {
+    const chart = document.getElementById('weekChart');
+    chart.innerHTML = '';
+    const maxTasks = Math.max(...weekTasks.map(d => d.tasks.length), 1);
+    
+    weekTasks.forEach(d => {
+      const barItem = document.createElement('div');
+      barItem.className = 'bar-item';
+      const height = (d.tasks.length / maxTasks) * 100;
+      barItem.innerHTML = `
+        <div class="bar-value">${d.tasks.length}</div>
+        <div class="bar" style="height: ${height}%;" title="${d.dayName}: ${d.tasks.length} tasks, ${d.pct}% complete"></div>
+        <div class="bar-label">${d.dayName}</div>
+      `;
+      chart.appendChild(barItem);
+    });
+  },
+
+  saveWeeklyReflection() {
+    const today = new Date();
+    const currentDay = today.getDay();
+    const mondayOffset = currentDay === 0 ? -6 : 1 - currentDay;
+    const monday = new Date(today);
+    monday.setDate(monday.getDate() + mondayOffset);
+    const weekStart = this.dateToStr(monday);
+    
+    this.state.reflections.weekly[weekStart] = {
+      reflection: document.getElementById('weeklyReflection').value
+    };
+    this.saveReflections();
+    this.showToast('Weekly reflection saved', 'success');
+  },
+
+  /* ========== MONTH VIEW ========== */
+  renderMonth() {
+    const month = this.state.selectedMonth;
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    document.getElementById('monthViewTitle').textContent = `${monthNames[month]} 2026`;
+    
+    const monthTasks = this.state.tasks.filter(t => {
+      const taskMonth = parseInt(t.date.split('-')[1]) - 1;
+      return taskMonth === month;
+    });
+    
+    const completed = monthTasks.filter(t => t.completed).length;
+    const incomplete = monthTasks.length - completed;
+    const overdue = monthTasks.filter(t => this.isOverdue(t)).length;
+    const completionRate = monthTasks.length > 0 ? Math.round((completed / monthTasks.length) * 100) : 0;
+    const daysInMonth = this.getDaysInMonth(2026, month);
+    const avgTasks = monthTasks.length > 0 ? (monthTasks.length / daysInMonth).toFixed(1) : 0;
+    const workload = this.calculateWorkload(monthTasks);
+    const completedWorkload = this.calculateCompletedWorkload(monthTasks);
+    
+    document.getElementById('monthTotalTasks').textContent = monthTasks.length;
+    document.getElementById('monthCompletedTasks').textContent = completed;
+    document.getElementById('monthIncompleteTasks').textContent = incomplete;
+    document.getElementById('monthOverdueTasks').textContent = overdue;
+    document.getElementById('monthCompletionRate').textContent = completionRate + '%';
+    document.getElementById('monthAvgTasks').textContent = avgTasks;
+    document.getElementById('monthWorkload').textContent = this.formatDuration(workload);
+    document.getElementById('monthCompletedWorkload').textContent = this.formatDuration(completedWorkload);
+    
+    const chart = document.getElementById('monthDailyChart');
+    chart.innerHTML = '';
+    const dailyData = [];
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `2026-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const tasks = this.getTasksForDate(dateStr);
+      const completedTasks = tasks.filter(t => t.completed).length;
+      dailyData.push({ day, total: tasks.length, completed: completedTasks });
+    }
+    const maxTasks = Math.max(...dailyData.map(d => d.total), 1);
+    dailyData.forEach(d => {
+      const barItem = document.createElement('div');
+      barItem.className = 'bar-item';
+      const height = (d.total / maxTasks) * 100;
+      barItem.innerHTML = `
+        <div class="bar" style="height: ${height}%; ${d.completed === d.total && d.total > 0 ? 'background: var(--green);' : ''}" title="Day ${d.day}: ${d.total} tasks, ${d.completed} completed"></div>
+        <div class="bar-label">${d.day}</div>
+      `;
+      chart.appendChild(barItem);
+    });
+    
+    this.renderCategoryChart('monthCategoryChart', monthTasks);
+    
+    const reflection = this.state.reflections.monthly[month];
+    if (reflection) {
+      document.getElementById('monthlyAccomplishments').value = reflection.accomplishments || '';
+      document.getElementById('monthlyPriorities').value = reflection.priorities || '';
+      document.getElementById('monthlyPostponed').value = reflection.postponedTasks || '';
+      document.getElementById('monthlyImprovement').value = reflection.improvement || '';
+      document.getElementById('monthlyBest').value = reflection.bestAchievement || '';
+    }
+  },
+
+  renderCategoryChart(elementId, tasks) {
+    const container = document.getElementById(elementId);
+    const categoryCounts = {};
+    tasks.forEach(t => {
+      categoryCounts[t.category] = (categoryCounts[t.category] || 0) + 1;
+    });
+    
+    const sorted = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]);
+    const max = Math.max(...sorted.map(s => s[1]), 1);
+    
+    let html = '';
+    sorted.forEach(([catId, count]) => {
+      const cat = this.state.categories.find(c => c.id === catId);
+      if (cat) {
+        const pct = (count / max) * 100;
+        html += `
+          <div style="margin-bottom: 8px;">
+            <div class="flex-between" style="font-size: 12px; margin-bottom: 4px;">
+              <span>${cat.icon} ${cat.label}</span>
+              <strong>${count}</strong>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%; background: ${cat.color};"></div></div>
+          </div>
+        `;
+      }
+    });
+    
+    if (sorted.length === 0) {
+      html = '<div class="empty-state"><p>Not enough data yet.</p></div>';
+    }
+    
+    container.innerHTML = html;
+  },
+
+  saveMonthlyReflection() {
+    const month = this.state.selectedMonth;
+    this.state.reflections.monthly[month] = {
+      accomplishments: document.getElementById('monthlyAccomplishments').value,
+      priorities: document.getElementById('monthlyPriorities').value,
+      postponedTasks: document.getElementById('monthlyPostponed').value,
+      improvement: document.getElementById('monthlyImprovement').value,
+      bestAchievement: document.getElementById('monthlyBest').value
+    };
+    this.saveReflections();
+    this.showToast('Monthly reflection saved', 'success');
+  },
+
+  /* ========== YEAR VIEW ========== */
+  renderYear() {
+    const yearTasks = this.state.tasks.filter(t => t.date.startsWith('2026'));
+    const completed = yearTasks.filter(t => t.completed).length;
+    const remaining = yearTasks.length - completed;
+    const overdue = yearTasks.filter(t => this.isOverdue(t)).length;
+    
+    document.getElementById('yearTotal').textContent = yearTasks.length;
+    document.getElementById('yearCompleted').textContent = completed;
+    document.getElementById('yearRemaining').textContent = remaining;
+    document.getElementById('yearOverdue').textContent = overdue;
+    
+    this.renderHeatmap();
+    this.renderYearMonthlyBars();
+    
+    const monthStats = [];
+    for (let m = 0; m < 12; m++) {
+      const monthTasks = yearTasks.filter(t => parseInt(t.date.split('-')[1]) - 1 === m);
+      const monthCompleted = monthTasks.filter(t => t.completed).length;
+      monthStats.push({ month: m, total: monthTasks.length, completed: monthCompleted });
+    }
+    const bestMonth = monthStats.reduce((max, m) => m.completed > max.completed ? m : max, monthStats[0]);
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    document.getElementById('yearBestMonth').textContent = bestMonth && bestMonth.completed > 0 ? monthNames[bestMonth.month] : '—';
+    
+    const longestStreak = this.calculateLongestStreak();
+    document.getElementById('yearLongestStreak').textContent = `${longestStreak} Days`;
+    
+    const productiveDays = new Set(yearTasks.filter(t => t.completed).map(t => t.date)).size;
+    document.getElementById('yearProductiveDays').textContent = productiveDays;
+  },
+
+  renderHeatmap() {
+    const container = document.getElementById('yearHeatmap');
+    container.innerHTML = '';
+    
+    const dayCounts = {};
+    const dayStats = {};
+    this.state.tasks.forEach(t => {
+      if (!dayCounts[t.date]) {
+        dayCounts[t.date] = { total: 0, completed: 0 };
+      }
+      dayCounts[t.date].total++;
+      if (t.completed) dayCounts[t.date].completed++;
+    });
+    
+    const startDate = new Date(2026, 0, 1);
+    const endDate = new Date(2026, 11, 31);
+    const days = [];
+    
+    for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+      days.push(new Date(d));
+    }
+    
+    days.forEach(d => {
+      const dateStr = this.dateToStr(d);
+      const stats = dayCounts[dateStr] || { total: 0, completed: 0 };
+      const level = this.getHeatmapLevel(stats.completed);
+      
+      const cell = document.createElement('div');
+      cell.className = `heatmap-cell ${level > 0 ? 'level-' + level : ''}`;
+      cell.title = `${dateStr}\nCompleted: ${stats.completed}\nTotal: ${stats.total}`;
+      container.appendChild(cell);
+    });
+  },
+
+  getHeatmapLevel(completed) {
+    if (completed === 0) return 0;
+    if (completed <= 2) return 1;
+    if (completed <= 4) return 2;
+    if (completed <= 7) return 3;
+    return 4;
+  },
+
+  renderYearMonthlyBars() {
+    const container = document.getElementById('yearMonthlyBars');
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    
+    let html = '';
+    const yearTasks = this.state.tasks.filter(t => t.date.startsWith('2026'));
+    const monthData = [];
+    
+    for (let m = 0; m < 12; m++) {
+      const monthTasks = yearTasks.filter(t => parseInt(t.date.split('-')[1]) - 1 === m);
+      const completed = monthTasks.filter(t => t.completed).length;
+      const total = monthTasks.length;
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+      monthData.push({ month: m, total, completed, pct });
+    }
+    
+    const maxTotal = Math.max(...monthData.map(d => d.total), 1);
+    
+    monthData.forEach(d => {
+      const barWidth = (d.total / maxTotal) * 100;
+      html += `
+        <div style="margin-bottom: 8px;">
+          <div class="flex-between" style="font-size: 13px; margin-bottom: 4px;">
+            <span>${monthNames[d.month]}</span>
+            <span style="color: var(--text-muted);">${d.completed}/${d.total} (${d.pct}%)</span>
+          </div>
+          <div class="progress-bar" style="height: 10px;">
+            <div class="progress-fill ${d.pct >= 80 ? 'green' : d.pct >= 50 ? '' : d.pct >= 25 ? 'orange' : 'red'}" style="width: ${barWidth}%;"></div>
+          </div>
+        </div>
+      `;
+    });
+    
+    container.innerHTML = html;
+  },
+
+  /* ========== ANALYTICS ========== */
+  renderAnalytics() {
+    const allTasks = this.state.tasks;
+    const completed = allTasks.filter(t => t.completed).length;
+    const overdue = allTasks.filter(t => this.isOverdue(t)).length;
+    const completionRate = allTasks.length > 0 ? Math.round((completed / allTasks.length) * 100) : 0;
+    
+    document.getElementById('analyticsTotal').textContent = allTasks.length;
+    document.getElementById('analyticsCompleted').textContent = completed;
+    document.getElementById('analyticsOverdue').textContent = overdue;
+    document.getElementById('analyticsAvgCompletion').textContent = completionRate + '%';
+    
+    this.renderPriorityChart();
+    this.renderCategoryChart('categoryChart', allTasks);
+    this.renderEstimationChart();
+    this.renderWorkloadChart();
+    this.renderEstimationAccuracy();
+  },
+
+  renderPriorityChart() {
+    const container = document.getElementById('priorityChart');
+    const priorities = ['low', 'medium', 'high', 'urgent'];
+    const colors = { low: 'var(--priority-low)', medium: 'var(--priority-medium)', high: 'var(--priority-high)', urgent: 'var(--priority-urgent)' };
+    const labels = { low: 'Low', medium: 'Medium', high: 'High', urgent: 'Urgent' };
+    
+    const counts = {};
+    priorities.forEach(p => counts[p] = 0);
+    this.state.tasks.forEach(t => counts[t.priority]++);
+    
+    const total = this.state.tasks.length || 1;
+    
+    let html = '';
+    priorities.forEach(p => {
+      const pct = (counts[p] / total) * 100;
+      html += `
+        <div style="margin-bottom: 8px;">
+          <div class="flex-between" style="font-size: 12px; margin-bottom: 4px;">
+            <span>${labels[p]}</span>
+            <strong>${counts[p]}</strong>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%; background: ${colors[p]};"></div></div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+  },
+
+  renderEstimationChart() {
+    const container = document.getElementById('estimationChart');
+    const tasksWithEstimation = this.state.tasks.filter(t => t.estimatedDurationMinutes);
+    
+    const totalEstimated = tasksWithEstimation.reduce((s, t) => s + t.estimatedDurationMinutes, 0);
+    const completedEstimated = tasksWithEstimation.filter(t => t.completed).reduce((s, t) => s + t.estimatedDurationMinutes, 0);
+    const remaining = totalEstimated - completedEstimated;
+    
+    const tasksWithActual = tasksWithEstimation.filter(t => t.actualDurationMinutes);
+    const totalActual = tasksWithActual.reduce((s, t) => s + t.actualDurationMinutes, 0);
+    
+    let html = `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <div class="flex-between" style="font-size: 13px; margin-bottom: 4px;">
+            <span>Total Estimated</span><strong>${this.formatDuration(totalEstimated)}</strong>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width: 100%;"></div></div>
+        </div>
+        <div>
+          <div class="flex-between" style="font-size: 13px; margin-bottom: 4px;">
+            <span>Completed Estimated</span><strong>${this.formatDuration(completedEstimated)}</strong>
+          </div>
+          <div class="progress-bar"><div class="progress-fill green" style="width: ${totalEstimated > 0 ? (completedEstimated / totalEstimated) * 100 : 0}%;"></div></div>
+        </div>
+        <div>
+          <div class="flex-between" style="font-size: 13px; margin-bottom: 4px;">
+            <span>Remaining Estimated</span><strong>${this.formatDuration(remaining)}</strong>
+          </div>
+          <div class="progress-bar"><div class="progress-fill orange" style="width: ${totalEstimated > 0 ? (remaining / totalEstimated) * 100 : 0}%;"></div></div>
+        </div>
+    `;
+    
+    if (tasksWithActual.length > 0) {
+      html += `
+        <div>
+          <div class="flex-between" style="font-size: 13px; margin-bottom: 4px;">
+            <span>Actual Tracked</span><strong>${this.formatDuration(totalActual)}</strong>
+          </div>
+          <div class="progress-bar"><div class="progress-fill red" style="width: ${totalEstimated > 0 ? Math.min((totalActual / totalEstimated) * 100, 100) : 0}%;"></div></div>
+        </div>
+      `;
+    }
+    
+    html += '</div>';
+    container.innerHTML = html;
+  },
+
+  renderWorkloadChart() {
+    const container = document.getElementById('workloadChart');
+    const categoryWorkloads = {};
+    
+    this.state.tasks.forEach(t => {
+      if (t.estimatedDurationMinutes) {
+        categoryWorkloads[t.category] = (categoryWorkloads[t.category] || 0) + t.estimatedDurationMinutes;
+      }
+    });
+    
+    const sorted = Object.entries(categoryWorkloads).sort((a, b) => b[1] - a[1]);
+    const max = Math.max(...sorted.map(s => s[1]), 1);
+    
+    let html = '';
+    sorted.forEach(([catId, minutes]) => {
+      const cat = this.state.categories.find(c => c.id === catId);
+      if (cat) {
+        const pct = (minutes / max) * 100;
+        html += `
+          <div style="margin-bottom: 8px;">
+            <div class="flex-between" style="font-size: 12px; margin-bottom: 4px;">
+              <span>${cat.icon} ${cat.label}</span>
+              <strong>${this.formatDuration(minutes)}</strong>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%; background: ${cat.color};"></div></div>
+          </div>
+        `;
+      }
+    });
+    
+    if (sorted.length === 0) {
+      html = '<div class="empty-state"><p>Not enough data yet.</p></div>';
+    }
+    
+    container.innerHTML = html;
+  },
+
+  renderEstimationAccuracy() {
+    const container = document.getElementById('estimationAccuracy');
+    const tasksWithActual = this.state.tasks.filter(t => t.estimatedDurationMinutes && t.actualDurationMinutes);
+    
+    if (tasksWithActual.length === 0) {
+      container.innerHTML = '<div class="empty-state"><p>Track actual durations to see estimation accuracy.</p></div>';
+      return;
+    }
+    
+    let underestimated = 0, accurate = 0, overestimated = 0;
+    let totalDiff = 0;
+    
+    tasksWithActual.forEach(t => {
+      const diff = t.actualDurationMinutes - t.estimatedDurationMinutes;
+      const pctDiff = Math.abs(diff) / t.estimatedDurationMinutes;
+      totalDiff += diff;
+      
+      if (diff > 0 && pctDiff > 0.15) underestimated++;
+      else if (diff < 0 && pctDiff > 0.15) overestimated++;
+      else accurate++;
+    });
+    
+    const avgDiff = totalDiff / tasksWithActual.length;
+    
+    container.innerHTML = `
+      <div class="grid grid-3">
+        <div class="stat-card" style="--stat-color: var(--red);">
+          <div class="stat-value">${underestimated}</div>
+          <div class="stat-label">Underestimated</div>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--green);">
+          <div class="stat-value">${accurate}</div>
+          <div class="stat-label">Accurate</div>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--blue);">
+          <div class="stat-value">${overestimated}</div>
+          <div class="stat-label">Overestimated</div>
+        </div>
+      </div>
+      <div class="mt-16" style="text-align: center; font-size: 14px; color: var(--text-secondary);">
+        Average difference: ${avgDiff > 0 ? '+' : ''}${this.formatDuration(Math.abs(avgDiff))} 
+        ${avgDiff > 0 ? '(Underestimated)' : avgDiff < 0 ? '(Overestimated)' : '(Perfect)'}
+      </div>
+    `;
+  },
+
+  /* ========== SETTINGS ========== */
+  initSettings() {
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      this.switchView('settings');
+    });
+    
+    document.getElementById('settingTheme').addEventListener('change', (e) => {
+      this.state.settings.theme = e.target.value;
+      this.applyTheme();
+      this.saveSettings();
+    });
+    
+    document.getElementById('settingStartDay').addEventListener('change', (e) => {
+      this.state.settings.startDay = e.target.value;
+      this.saveSettings();
+      this.renderAll();
+    });
+    
+    document.getElementById('settingTimeFormat').addEventListener('change', (e) => {
+      this.state.settings.timeFormat = e.target.value;
+      this.saveSettings();
+      this.renderAll();
+    });
+    
+    document.getElementById('settingDefaultPriority').addEventListener('change', (e) => {
+      this.state.settings.defaultPriority = e.target.value;
+      this.saveSettings();
+    });
+    
+    const catSelect = document.getElementById('settingDefaultCategory');
+    this.state.categories.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat.id;
+      opt.textContent = `${cat.icon} ${cat.label}`;
+      catSelect.appendChild(opt);
+    });
+    catSelect.addEventListener('change', (e) => {
+      this.state.settings.defaultCategory = e.target.value;
+      this.saveSettings();
+    });
+    
+    document.getElementById('settingDefaultDuration').addEventListener('change', (e) => {
+      this.state.settings.defaultDuration = parseInt(e.target.value) || 0;
+      this.saveSettings();
+    });
+    
+    document.getElementById('settingDailyCapacity').addEventListener('change', (e) => {
+      this.state.settings.dailyCapacity = parseInt(e.target.value) || 0;
+      this.saveSettings();
+    });
+    
+    document.querySelectorAll('.toggle[data-setting]').forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        const setting = toggle.dataset.setting;
+        this.state.settings[setting] = !this.state.settings[setting];
+        toggle.classList.toggle('active');
+        this.saveSettings();
+        this.renderAll();
+      });
+    });
+  },
+
+  renderSettings() {
+    document.getElementById('settingTheme').value = this.state.settings.theme;
+    document.getElementById('settingStartDay').value = this.state.settings.startDay;
+    document.getElementById('settingTimeFormat').value = this.state.settings.timeFormat;
+    document.getElementById('settingDefaultPriority').value = this.state.settings.defaultPriority;
+    document.getElementById('settingDefaultCategory').value = this.state.settings.defaultCategory;
+    document.getElementById('settingDefaultDuration').value = this.state.settings.defaultDuration;
+    document.getElementById('settingDailyCapacity').value = this.state.settings.dailyCapacity;
+    
+    document.getElementById('settingAnimations').classList.toggle('active', this.state.settings.animations);
+    document.getElementById('settingShowCompleted').classList.toggle('active', this.state.settings.showCompleted);
+    document.getElementById('settingShowOverdue').classList.toggle('active', this.state.settings.showOverdue);
+    document.getElementById('settingConfirmDelete').classList.toggle('active', this.state.settings.confirmDelete);
+
+    const manualStatusEl = document.getElementById('manualSyncStatus');
+    if (manualStatusEl) {
+      const formatWhen = (iso) => {
+        if (!iso) return null;
+        const d = new Date(iso);
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' at ' +
+          d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      };
+      const lastExport = formatWhen(localStorage.getItem('tracker_lastSyncExport'));
+      const lastImport = formatWhen(localStorage.getItem('tracker_lastSyncImport'));
+      const parts = [];
+      parts.push(lastExport ? `Last exported: ${lastExport}` : 'Never exported yet');
+      parts.push(lastImport ? `Last imported: ${lastImport}` : 'Never imported yet');
+      manualStatusEl.textContent = parts.join(' • ');
+    }
+
+    if (this._syncStatus) this.updateSyncIndicator(this._syncStatus.status, this._syncStatus.savedAt);
+  },
+
+  /* ========== TOAST NOTIFICATIONS ========== */
+  showToast(message, type = 'info', action = null) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    const icons = {
+      success: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+      warning: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+      error: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+      info: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+    };
+    
+    let html = icons[type] || icons.info;
+    html += `<span>${message}</span>`;
+    if (action) {
+      html += `<button class="toast-action">${action.label}</button>`;
+    }
+    
+    toast.innerHTML = html;
+    container.appendChild(toast);
+    
+    if (action && action.callback) {
+      toast.querySelector('.toast-action').addEventListener('click', () => {
+        action.callback();
+        this.removeToast(toast);
+      });
+    }
+    
+    setTimeout(() => this.removeToast(toast), action ? 6000 : 3000);
+  },
+
+  removeToast(toast) {
+    if (toast && toast.parentNode) {
+      toast.style.animation = 'toastOut 0.3s ease forwards';
+      setTimeout(() => toast.remove(), 300);
+    }
+  },
+
+  /* ========== MOTIVATIONAL QUOTES ========== */
+  showMotivationalQuote() {
+    const quotes = [
+      "Small progress is still progress.",
+      "Focus on what matters today.",
+      "Done is better than perfect.",
+      "One task at a time.",
+      "Your future self is watching.",
+      "Progress over perfection.",
+      "Start where you are.",
+      "Every task completed is a step forward.",
+      "Discipline is the bridge between goals and accomplishment.",
+      "The secret of getting ahead is getting started."
+    ];
+    const quote = quotes[Math.floor(Math.random() * quotes.length)];
+    document.getElementById('motivationalQuote').textContent = `"${quote}"`;
+  },
+
+  /* ========== CURRENT DATE ========== */
+  setCurrentDate() {
+    const now = new Date();
+    let month = now.getMonth();
+    let dateStr = this.dateToStr(now);
+    
+    if (now.getFullYear() !== 2026) {
+      month = 0;
+      dateStr = '2026-01-01';
+    }
+    
+    this.state.selectedMonth = month;
+    if (!this.state.selectedDate) {
+      this.state.selectedDate = dateStr;
+    }
+    this.saveSelectedMonth();
+    this.saveSelectedDate();
+  },
+
+  /* ========== KEYBOARD SHORTCUTS ========== */
+  initKeyboardShortcuts() {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        this.closeTaskModal();
+        this.closeConfirm();
+      }
+      
+      if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+        e.preventDefault();
+        this.openTaskModal();
+      }
+      
+      if (!e.target.matches('input, textarea, select')) {
+        const views = ['dashboard', 'calendar', 'today', 'tasks', 'week', 'month', 'year', 'analytics', 'settings'];
+        const num = parseInt(e.key);
+        if (num >= 1 && num <= 9) {
+          this.switchView(views[num - 1]);
+        }
+      }
+    });
+  },
+
+  /* ========== EXPORT / IMPORT ========== */
+  exportJSON() {
+    const data = {
+      tasks: this.state.tasks,
+      reflections: this.state.reflections,
+      settings: this.state.settings,
+      categories: this.state.categories,
+      exportDate: new Date().toISOString(),
+      version: '1.0'
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tracker-export-${this.todayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    localStorage.setItem('tracker_lastSyncExport', new Date().toISOString());
+    if (this.state.currentView === 'settings') this.renderSettings();
+    this.showToast('Sync file downloaded — bring it to your other device', 'success');
+  },
+
+  exportCSV() {
+    const headers = ['Task', 'Date', 'Start Time', 'End Time', 'Estimated Duration (min)', 'Actual Duration (min)', 'Priority', 'Category', 'Status', 'Completed', 'Completed At', 'Notes'];
+    const rows = [headers.join(',')];
+    
+    this.state.tasks.forEach(t => {
+      const row = [
+        `"${(t.title || '').replace(/"/g, '""')}"`,
+        t.date,
+        t.startTime || '',
+        t.endTime || '',
+        t.estimatedDurationMinutes || '',
+        t.actualDurationMinutes || '',
+        t.priority,
+        t.category,
+        t.status,
+        t.completed ? 'Yes' : 'No',
+        t.completedAt || '',
+        `"${(t.notes || '').replace(/"/g, '""')}"`
+      ];
+      rows.push(row.join(','));
+    });
+    
+    const csv = rows.join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tracker-export-${this.todayStr()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    this.showToast('CSV exported successfully', 'success');
+  },
+
+  importJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        
+        if (!data.tasks || !Array.isArray(data.tasks)) {
+          this.showToast('Invalid file format', 'error');
+          return;
+        }
+        
+        this.showConfirm('Sync Tasks From File', 
+          `Found ${data.tasks.length} tasks in this file. Matching tasks already on this device will be updated only if the file's copy is newer — nothing will be duplicated.`,
+          () => {
+            const existingById = new Map(this.state.tasks.map(t => [t.id, t]));
+            let added = 0, updated = 0, skipped = 0;
+            
+            data.tasks.forEach(incoming => {
+              const existing = existingById.get(incoming.id);
+              if (!existing) {
+                this.state.tasks.push(incoming);
+                added++;
+              } else {
+                const incomingTime = incoming.updatedAt ? new Date(incoming.updatedAt).getTime() : 0;
+                const existingTime = existing.updatedAt ? new Date(existing.updatedAt).getTime() : 0;
+                if (incomingTime > existingTime) {
+                  Object.assign(existing, incoming);
+                  updated++;
+                } else {
+                  skipped++;
+                }
+              }
+            });
+            
+            if (data.reflections) {
+              Object.assign(this.state.reflections.daily, data.reflections.daily || {});
+              Object.assign(this.state.reflections.weekly, data.reflections.weekly || {});
+              Object.assign(this.state.reflections.monthly, data.reflections.monthly || {});
+            }
+            
+            this.saveTasks();
+            this.saveReflections();
+            localStorage.setItem('tracker_lastSyncImport', new Date().toISOString());
+            this.renderAll();
+            if (this.state.currentView === 'settings') this.renderSettings();
+            this.showToast(`Synced: ${added} added, ${updated} updated, ${skipped} already up to date`, 'success');
+          }
+        );
+      } catch (err) {
+        this.showToast('Error parsing file', 'error');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  },
+
+  printMonthlyReport() {
+    const month = this.state.selectedMonth;
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    
+    const monthTasks = this.state.tasks.filter(t => parseInt(t.date.split('-')[1]) - 1 === month);
+    const completed = monthTasks.filter(t => t.completed).length;
+    const overdue = monthTasks.filter(t => this.isOverdue(t)).length;
+    const completionRate = monthTasks.length > 0 ? Math.round((completed / monthTasks.length) * 100) : 0;
+    const workload = this.calculateWorkload(monthTasks);
+    const completedWorkload = this.calculateCompletedWorkload(monthTasks);
+    
+    const catCounts = {};
+    monthTasks.forEach(t => { catCounts[t.category] = (catCounts[t.category] || 0) + 1; });
+    
+    const priCounts = {};
+    monthTasks.forEach(t => { priCounts[t.priority] = (priCounts[t.priority] || 0) + 1; });
+    
+    const reportWindow = window.open('', '_blank');
+    reportWindow.document.write(`
+      <html>
+      <head>
+        <title>${monthNames[month]} 2026 Report</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 40px; color: #333; }
+          h1 { color: #6366f1; }
+          h2 { border-bottom: 2px solid #6366f1; padding-bottom: 8px; margin-top: 24px; }
+          table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+          th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #ddd; }
+          th { background: #f1f3f9; }
+          .stat { display: inline-block; margin-right: 24px; }
+          .stat-value { font-size: 28px; font-weight: bold; color: #6366f1; }
+          .stat-label { font-size: 12px; color: #666; }
+        </style>
+      </head>
+      <body>
+        <h1>${monthNames[month]} 2026 Monthly Report</h1>
+        <div>
+          <div class="stat"><div class="stat-value">${monthTasks.length}</div><div class="stat-label">Total Tasks</div></div>
+          <div class="stat"><div class="stat-value">${completed}</div><div class="stat-label">Completed</div></div>
+          <div class="stat"><div class="stat-value">${completionRate}%</div><div class="stat-label">Completion Rate</div></div>
+          <div class="stat"><div class="stat-value">${overdue}</div><div class="stat-label">Overdue</div></div>
+          <div class="stat"><div class="stat-value">${this.formatDuration(workload)}</div><div class="stat-label">Total Workload</div></div>
+          <div class="stat"><div class="stat-value">${this.formatDuration(completedWorkload)}</div><div class="stat-label">Completed Workload</div></div>
+        </div>
+        
+        <h2>Tasks</h2>
+        <table>
+          <thead><tr><th>Title</th><th>Date</th><th>Time</th><th>Priority</th><th>Category</th><th>Status</th><th>Duration</th></tr></thead>
+          <tbody>
+            ${monthTasks.map(t => `<tr>
+              <td>${t.title}</td>
+              <td>${t.date}</td>
+              <td>${t.startTime ? this.formatTime(t.startTime) : '—'}${t.endTime ? ' - ' + this.formatTime(t.endTime) : ''}</td>
+              <td>${t.priority}</td>
+              <td>${t.category}</td>
+              <td>${t.status}</td>
+              <td>${t.estimatedDurationMinutes ? this.formatDuration(t.estimatedDurationMinutes) : '—'}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        
+        <h2>Category Summary</h2>
+        <table>
+          <thead><tr><th>Category</th><th>Count</th></tr></thead>
+          <tbody>${Object.entries(catCounts).map(([c, n]) => `<tr><td>${c}</td><td>${n}</td></tr>`).join('')}</tbody>
+        </table>
+        
+        <h2>Priority Summary</h2>
+        <table>
+          <thead><tr><th>Priority</th><th>Count</th></tr></thead>
+          <tbody>${Object.entries(priCounts).map(([p, n]) => `<tr><td>${p}</td><td>${n}</td></tr>`).join('')}</tbody>
+        </table>
+      </body>
+      </html>
+    `);
+    reportWindow.document.close();
+    setTimeout(() => reportWindow.print(), 500);
+  },
+
+  /* ========== DEMO DATA ========== */
+  loadDemoData() {
+    this.showConfirm('Load Demo Data', 'This will add sample tasks to your tracker. Continue?', () => {
+      const today = this.todayStr();
+      const tomorrow = this.dateToStr(new Date(Date.now() + 86400000));
+      const nextWeek = this.dateToStr(new Date(Date.now() + 7 * 86400000));
+      
+      const ensure2026 = (d) => d.startsWith('2026') ? d : '2026-06-15';
+      
+      const demoTasks = [
+        { title: 'Prepare lecture materials', description: 'Complete slides for upcoming lecture', date: ensure2026(today), startTime: '09:00', endTime: '10:30', priority: 'high', category: 'teaching', status: 'not-started', estimatedDurationMinutes: 90, reminderMinutesBefore: 15 },
+        { title: 'Read research article', description: 'Review latest paper in field', date: ensure2026(today), startTime: '11:00', endTime: '11:45', priority: 'medium', category: 'research', status: 'in-progress', estimatedDurationMinutes: 45, reminderMinutesBefore: 5 },
+        { title: 'Exercise', description: 'Morning workout', date: ensure2026(today), startTime: '07:00', endTime: '07:25', priority: 'medium', category: 'health', status: 'completed', estimatedDurationMinutes: 25 },
+        { title: 'Reply to emails', description: 'Clear inbox', date: ensure2026(today), startTime: '14:00', endTime: '14:20', priority: 'low', category: 'administration', status: 'not-started', estimatedDurationMinutes: 20 },
+        { title: 'Weekly planning', description: 'Plan the week ahead', date: ensure2026(today), startTime: '17:00', endTime: '17:30', priority: 'high', category: 'personal', status: 'not-started', estimatedDurationMinutes: 30 },
+        { title: 'Team meeting', description: 'Weekly team sync', date: ensure2026(tomorrow), startTime: '10:00', endTime: '11:00', priority: 'medium', category: 'meeting', status: 'not-started', estimatedDurationMinutes: 60, reminderMinutesBefore: 5 },
+        { title: 'Grade assignments', description: 'Grade student submissions', date: ensure2026(tomorrow), startTime: '13:00', endTime: '15:00', priority: 'high', category: 'teaching', status: 'not-started', estimatedDurationMinutes: 120 },
+        { title: 'Work on project proposal', description: 'Draft research proposal', date: ensure2026(nextWeek), startTime: '09:00', endTime: '12:00', priority: 'urgent', category: 'project', status: 'not-started', estimatedDurationMinutes: 195 },
+        { title: 'Review budget', description: 'Monthly budget review', date: ensure2026(nextWeek), priority: 'medium', category: 'finance', status: 'not-started', estimatedDurationMinutes: 80 },
+        { title: 'Family dinner', description: 'Dinner with family', date: ensure2026(nextWeek), startTime: '18:00', endTime: '20:00', priority: 'low', category: 'family', status: 'not-started', estimatedDurationMinutes: 120 }
+      ];
+      
+      demoTasks.forEach(t => this.addTask(t));
+      this.showToast('Demo data loaded', 'success');
+    });
+  },
+
+  /* ========== RESET DATA ========== */
+  resetData() {
+    this.showConfirm('Reset Data', 'This will permanently delete your data. Choose what to reset. (Clicking Confirm will reset EVERYTHING)', () => {
+      this.state.tasks = [];
+      this.state.reflections = { daily: {}, weekly: {}, monthly: {} };
+      this.saveTasks();
+      this.saveReflections();
+      this.renderAll();
+      this.showToast('All data has been reset', 'success');
+    });
+  }
+};
+
+/* ========== CONFIRM BUTTON HANDLER ========== */
+document.getElementById('confirmBtn').addEventListener('click', () => {
+  if (App.state.confirmCallback) {
+    App.state.confirmCallback();
+  }
+  App.closeConfirm();
+});
+
+/* ========== INITIALIZE APP ========== */
+App.init().catch(e => console.error('Init error:', e));
+</script>
+</body>
+</html>
